@@ -17,7 +17,7 @@ Installing DevStack
 
 DevStack repo with Manila integrated. Besides installing other OpenStack
 services, pulls and installs Manila from,
-https://github.com/stackforge/manila, the current upto-date Manila repo:
+[https://github.com/stackforge/manila](https://github.com/stackforge/manila), the current upto-date Manila repo:
 
     $ git clone git@github.com:bswartz/devstack.git
     $ cd devstack
@@ -101,8 +101,8 @@ Launching a Guest instance using Nova
 You'd need Nova guests to test if the Manila shares are accessible. And
 it makes sense that you use a light weight image (CirrOS) to launch an
 instance. One such lightweight image with nfs kernel support, nfs-utils,
-rpcbind and strace was put together by chenk@redhat.com,
-https://mega.co.nz/\#!B91VUA6Z!eNB2BSW4p1o8lRqaPeaIek4g\_J1LJL\_SY2OymVnurlc
+rpcbind and strace was put together by [Csaba Henk](https://launchpad.net/~chenk):
+[https://mega.co.nz/\#!B91VUA6Z!eNB2BSW4p1o8lRqaPeaIek4g\_J1LJL\_SY2OymVnurlc](https://mega.co.nz/\#!B91VUA6Z!eNB2BSW4p1o8lRqaPeaIek4g\_J1LJL\_SY2OymVnurlc)
 
 Create a glance-image using the image downloaded from the above link:
 
@@ -149,8 +149,8 @@ Currently Manila doesn't support multi-tenancy (the code to do so is
 under review as of today), and the networking model is the simple
 FlatNetwork model. For more info, see
 
--   https://wiki.openstack.org/wiki/Shares\_Service
--   https://wiki.openstack.org/wiki/Manila\_Networking
+-   [https://wiki.openstack.org/wiki/Shares\_Service](https://wiki.openstack.org/wiki/Shares\_Service)
+-   [https://wiki.openstack.org/wiki/Manila\_Networking](https://wiki.openstack.org/wiki/Manila\_Networking)
 
 Check if the Manila share driver and it's helpers are as follows, else
 set them:
