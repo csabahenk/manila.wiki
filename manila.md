@@ -22,6 +22,10 @@ services, pulls and installs Manila from,
     $ git clone git@github.com:bswartz/devstack.git
     $ cd devstack
 
+Note: Very recently, the Manila repo has been integrated with DevStack master,
+which you could also use. Hence, some of the below instructions might no
+longer be relevant. Expect appropriate changes in instructions soon.
+
 You might need to make the following changes. The change in
 *./lib/manila* is needed if you use F19. Otherwise, the *stack.sh*
 script, which installs the OpenStackservices, would install the manila
@@ -49,7 +53,9 @@ index abd0158..7f75ebc 100644
 The changes in localrc:
 
 -   The change in password of Rabbit service to 'guest' is needed if you
-    use F19.
+    use F19. A fresh installation of rabbitmq creates a user 'guest' with
+    the password 'guest'. And for some reason, DevStack fails to set the
+    password of the user 'guest' as desired by the user.
 -   Extra variables can be set for logging the screens of the OpenStack
     services running. This is useful especially because the default
     screens have a very limited scrollback buffer.
@@ -58,31 +64,25 @@ The changes in localrc:
 
 ~~~~ {.diff}
 diff --git a/localrc b/localrc
-index 05ea5cd..0391370 100644
+index 05ea5cd..4474425 100644
 --- a/localrc
 +++ b/localrc
-@@ -1,8 +1,21 @@
--DATABASE_PASSWORD=rengen
+@@ -1,9 +1,15 @@
+ DATABASE_PASSWORD=rengen
 -RABBIT_PASSWORD=rengen
--SERVICE_TOKEN=rengen
--SERVICE_PASSWORD=rengen
--ADMIN_PASSWORD=rengen
-+# Misc
-+ADMIN_PASSWORD=password
-+MYSQL_PASSWORD=password
 +RABBIT_PASSWORD=guest
-+SERVICE_PASSWORD=password
-+SERVICE_TOKEN=tokentoken
-+
+ SERVICE_TOKEN=rengen
+ SERVICE_PASSWORD=rengen
+ ADMIN_PASSWORD=rengen
+
 +# Enable Logging
 +LOGFILE=/opt/stack/logs/stack.sh.log
 +VERBOSE=True
 +LOG_COLOR=True
 +SCREEN_LOGDIR=/opt/stack/logs
- 
- # WARNING! This localrc file can be used with the customized version o
- # DevStack https://github.com/MirantisNetApp/devstack/tree/re-nas
-@@ -66,7 +79,7 @@ MANILA_SERVICE_PORT_INT=18776
++
+
+@@ -66,7 +72,7 @@ MANILA_SERVICE_PORT_INT=18776
  
  VOLUME_BACKING_FILE_SIZE=${VOLUME_BACKING_FILE_SIZE:-1048M}
  
@@ -91,12 +91,51 @@ index 05ea5cd..0391370 100644
  MANILA_SECURE_DELETE=$CINDER_SECURE_DELETE
 ~~~~
 
-Run *stack.sh*. Note that this script disables SELINUX.
+Run *stack.sh*.
 
     $ ./stack.sh
 
+Note that the above script sets SELinux to Permissive mode for Fedora users.
+This setting however doesn't survive a reboot. For a permanent change in SELinux
+setting, you need to edit the */etc/sysconfig/selinux* file to be as below:
+
+    # This file controls the state of SELinux on the system.
+    # SELINUX= can take one of these three values:
+    #     enforcing - SELinux security policy is enforced.
+    #     permissive - SELinux prints warnings instead of enforcing.
+    #     disabled - No SELinux policy is loaded.
+    SELINUX=permissive
+
+Check the status of SELinux:
+
+    $ getenforce
+
 Launching a Guest instance using Nova
 -------------------------------------
+Make sure that the services, httpd, rabbitmq-server (or some other AMQP),
+mysqld (db) are running every time you begin (e.g. after a sytem reboot) using
+OpenStack.For F19 you could do this by:
+
+    $ systemctl status rabbitmq-server
+
+If they aren't running you should get them up and running:
+
+    # systemctl restart rabbitmq-server
+
+And also don't forget to check whether SELinux is set to Permissive mode :).
+
+Now you need to setup the keystone login credentials before you can use the CLI
+of the various OpenStack services. This can be easily done by sourcing *openrc*
+file with a user and a tenant name respectively. And *stack.sh* already has
+created users (admin and demo) and tenants (admin and demo), which you could
+use. So, you could do the following:
+
+    $ source openrc admin admin
+
+Bring up (if you rebooted after running *stack.sh*) and interact with the
+various OpenStack services by running *rejoin-stack.sh* script.
+
+    $ ./rejoin-stack.sh
 
 You'd need Nova guests to test if the Manila shares are accessible. And
 it makes sense that you use a light weight image (CirrOS) to launch an
@@ -178,4 +217,10 @@ share:
 
     $ showmount -e
 
-If all's well, you can mount the NFS share on your guest.
+If all's well, you can mount the NFS share on your guest. If not, the most
+probable reason could be that the firewall rules setup by Nova are working
+against you. The dirty way to work around this problem would be to stop and
+disable firewall daemon in your host VM, and restart the Nova services.
+
+    # systemctl stop firewalld
+    # systemctl disable firewalld
