@@ -1,4 +1,4 @@
-#<p align="center">Manila Networking</p>
+#MANILA NETWORKING
 
 ##Gateway mediated storage access using NFS-Ganesha
 
@@ -27,7 +27,7 @@ passing down the request to the storage backend.
   data traffic, rather than having a single NFS server running on the storage
   layer. This makes the NFS server less of a bottle neck for file sharing.
   *Is this approach better than sharing load across multiple NFS servers
-   running at the storage layer?
+   running at the storage layer?*
 
 ####Disadvantages:
 - NFS-Ganesha running on the hypervisor is RAM-hungry. This may affect the
