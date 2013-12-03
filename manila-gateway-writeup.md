@@ -1,9 +1,9 @@
 #MANILA NETWORKING
 
-##Gateway mediated storage access using NFS-Ganesha
+##Hypervisor mediated storage access
 
 It is one of the approaches to achieve multi-tenancy, where the control to
-access a share the hypervisor. Each hypervisor with multiple instances,
+access a share lies in the hypervisor. Each hypervisor with multiple instances,
 which belong to different tenants, has an active NFS-Ganesha server. The NFS
 server supports differents plugins that can talk to filesystems such as
 GlusterFS, CephFS, etc. It enforces the access rules for a share. So when an
