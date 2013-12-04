@@ -1,5 +1,4 @@
-Hypervisor mediated storage access for NFS shares
-=================================================
+### Hypervisor mediated storage access for NFS shares
 
 This is one of the approaches to achieve multi-tenancy in Manila, where
 the decision to access a share is made in the hypervisor. Typically,
@@ -17,14 +16,13 @@ variety of FSALs including ones for CephFS, GlusterFS and GPFS.
 
 When a mount request is received by the NFS Ganesha server, it checks
 whether the client/tenant is allowed to access the related export or
-share. This can be determined by looking at the tenant's network
-endpoint. Based on the share's ACL, the mount operation can succeed or
+share. This can be determined by looking at the tenant’s network
+endpoint. Based on the share’s ACL, the mount operation can succeed or
 fail. If the mount succeeds, all further operations performed from the
 client will succeed and Ganesha would route such requests to the storage
 backend through the appropriate FSAL.
 
-Advantages:
------------
+#### Advantages:
 
 -   Works with all guest operating systems that have a nfs client built
     in.
@@ -41,8 +39,7 @@ Advantages:
     data access is sometimes faster, and the storage layer is less
     burdened.
 
-Disadvantages:
---------------
+#### Disadvantages:
 
 -   Resources are consumed by NFS-Ganesha on the hypervisor.
 -   HA for NFS Ganesha would necessitate additional configuration and
