@@ -30,9 +30,11 @@ passing down the request to the storage backend.
    running at the storage layer?*
 
 ####Disadvantages:
-- NFS-Ganesha running on the hypervisor is RAM-hungry. This may affect the
+- NFS-Ganesha running on the hypervisor can have non-trivial resource consumption. This may affect the
   performance of the Hypervisor, which already has to perform memory instensive
   operations such as hosting instances among others.
+  
+- Additional high availability needs to be configured for Ganesha and configuration.
 
 - When the hypervisor's NFS server goes down, the instances of the hypervisor
   can no longer access the share. As a backup, the instances would need to
