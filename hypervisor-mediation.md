@@ -4,7 +4,9 @@
 
 This document outlines an approach to achieving multi-tenancy using
 Manila, OpenStack, some of the architecture/design considerations wrt
-enabling Multi-tenancy in the cloud.
+enabling Multi-tenancy in the cloud. This is based on the [Hypervisor
+mediated approach to Manila
+Networking](Manila_Networking#Hypervisor_Mediated "wikilink")
 
 The approach taken is a hypervisor mediated one where the decision to
 access a share is made in the hypervisor. Typically, each hypervisor can
