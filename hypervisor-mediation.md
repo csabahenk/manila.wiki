@@ -1,31 +1,49 @@
-### Hypervisor mediated storage access for NFS shares
+### Hypervisor mediated storage access for NFS shares and Multi-tenancy
 
-This is one of the approaches to achieve multi-tenancy in Manila, where
-the decision to access a share is made in the hypervisor. Typically,
-each hypervisor can have multiple guest instances belonging to different
-tenants. The proposed scheme involves running an userspace NFS server on
-the hypervisors. Tenants can make use of NFS clients to connect to this
-NFS server. The NFS server in turn will talk to different storage
-backends to serve requests made by its clients. We propose to use
-NFS-Ganesha as the userspace NFS daemon in this scheme.
+### Architecture
 
-NFS-Ganesha is very extensible and has a plugin based architecture. A
-plugin is commonly referred to as File System Abstraction Layer (FSAL)
-in NFS-Ganesha parlance. Currently, NFS-Ganesha has support for a
-variety of FSALs including ones for CephFS, GlusterFS and GPFS.
+This document outlines an approach to achieving multi-tenancy using
+Manila, OpenStack, some of the architecture/design considerations wrt
+enabling Multi-tenancy in the cloud.
 
-When a mount request is received by the NFS Ganesha server, it checks
+The approach taken is a hypervisor mediated one where the decision to
+access a share is made in the hypervisor. Typically, each hypervisor can
+have multiple guest instances each of which is considered a tenant. The
+proposed design involves running a user-space NFS server on the
+hypervisor. Tenants rely on NFS clients to connect to this NFS server
+and consume any exported shares. The NFS server in turn is assumed to be
+capable enough, to talk to different storage backends and serve requests
+made by its clients.
+
+We propose to use nfs-ganesha as the user-space NFS daemon in this
+architecture. This is based on the following: nfs-ganesha is easily
+extensible to various filesystem backends and has a modular/plugin-based
+architecture. A plugin is commonly referred to as File System
+Abstraction Layer (FSAL) in NFS-Ganesha parlance. Currently, NFS-Ganesha
+has support for a variety of FSALs including ones for CephFS, GlusterFS,
+Lustre, ZFS, VFS, GPFS etc. nfs-ganesha also supports various NFS
+protocol versions like NFSv2,v3,v4,v4.1,v4.2 and pNFS. This makes it
+ideal for future use-case extensibility and also from the point of view
+of accomodating the maximum possible filesystem backends, including any
+new vendor developed ones.
+
+When a mount request is received by the nfs-ganesha server, it checks
 whether the client/tenant is allowed to access the related export or
 share. This can be determined by looking at the tenant’s network
 endpoint. Based on the share’s ACL, the mount operation can succeed or
 fail. If the mount succeeds, all further operations performed from the
 client will succeed and Ganesha would route such requests to the storage
-backend through the appropriate FSAL.
+backend through the appropriate FSAL. So tenant share separation is made
+possible based on NFS ACLs and access permissions. Further, nfs-ganesha
+also supports Kerberos based authentication in case Manila shares need
+to be exported and consumed across nodes in an Openstack compute
+cluster.
 
 #### Advantages:
 
 -   Works with all guest operating systems that have a nfs client built
-    in.
+    in. Standard and most widely available across all NFS client
+    versions.
 -   This approach most closely mirrors how guests interact with storage
     controllers in Cinder. The storage controller only needs to know
     about compute nodes and the hypervisor deals with the problem of
@@ -33,6 +51,8 @@ backend through the appropriate FSAL.
 -   Security is enforced by the hypervisor. Backends need not support
     any security to protect tenant data from other tenants (or even
     enforce protection between instances of one tenant).
+-   Further tenant separation is based on share permissions based on NFS
+    ACLs and authentication. This is easily enforced.
 -   No dependence or interaction with Neutron
 -   NFS server on the hypervisor performs caching. So not all requests
     from the instances need to be served by the storage layer. Thereby
@@ -41,7 +61,13 @@ backend through the appropriate FSAL.
 
 #### Disadvantages:
 
--   Resources are consumed by NFS-Ganesha on the hypervisor.
--   HA for NFS Ganesha would necessitate additional configuration and
-    state maintenance.
+-   Resources are consumed by nfs-ganesha as it runs on the hypervisor.
+    Resource consumption by ganesha has been seen to be moderate across
+    general workloads so we don't see this as a major impact to the
+    overall architecture currently. Further tests need to be carried out
+    to ascertain this impact if any.
+-   High Availability for tenant share access via nfs-ganesha could
+    necessitate additional configuration and state maintenance. However,
+    this availability support/infrastructure is mostly available as a
+    separate Ganesha solution w.r.t. different filesystem backends.
 
