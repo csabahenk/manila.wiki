@@ -89,3 +89,5 @@ Multi-head configuration.
 
 [2]
 <https://forge.gluster.org/nfs-ganesha-and-glusterfs-integration/pages/Home>
+
+![](Hypervisor-mediated.png "Hypervisor-mediated.png")
