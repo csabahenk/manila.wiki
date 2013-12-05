@@ -9,19 +9,19 @@ the [Hypervisor mediated approach to Manila
 Networking](Manila_Networking#Hypervisor_Mediated "wikilink")
 
 The approach taken is a hypervisor mediated one where the decision to
-access a share is made in the hypervisor. Typically, each hypervisor can
-have multiple guest instances each of which is considered a tenant. The
-proposed design involves running a user-space NFS server on the
-hypervisor. Tenants rely on NFS clients to connect to this NFS server
-and consume any exported shares. The NFS server in turn is assumed to be
-capable enough, to talk to different storage backends and serve requests
-made by its clients.
+allow tenant access to the intended Manila share is made in the
+hypervisor. Typically, each hypervisor can have multiple guest instances
+each of which is considered a tenant. The proposed design involves
+running a user-space NFS server on the hypervisor. Tenants rely on NFS
+clients to connect to this NFS server and consume any exported shares.
+The NFS server in turn is assumed to be capable enough, to talk to
+different storage backends and serve requests made by its clients.
 
-We propose to use nfs-ganesha as the user-space NFS daemon in this
+We propose to use nfs-ganesha[1][2] as the user-space NFS daemon in this
 architecture. This is based on the following: nfs-ganesha is easily
 extensible to various filesystem backends and has a modular/plugin-based
 architecture. A plugin is commonly referred to as File System
-Abstraction Layer (FSAL) in NFS-Ganesha parlance. Currently, NFS-Ganesha
+Abstraction Layer (FSAL) in NFS-Ganesha parlance. Currently, nfs-ganesha
 has support for a variety of FSALs including ones for CephFS, GlusterFS,
 Lustre, ZFS, VFS, GPFS etc. nfs-ganesha also supports various NFS
 protocol versions like NFSv2,v3,v4,v4.1,v4.2 and pNFS. This makes it
@@ -31,22 +31,25 @@ new vendor developed ones.
 
 When a mount request is received by the nfs-ganesha server, it checks
 whether the client/tenant is allowed to access the related export or
-share. This can be determined by looking at the tenant’s network
-endpoint. Based on the share’s ACL, the mount operation can succeed or
-fail. If the mount succeeds, all further operations performed from the
-client will succeed and Ganesha would route such requests to the storage
-backend through the appropriate FSAL. So tenant share separation is made
-possible based on NFS ACLs and access permissions. Further, nfs-ganesha
-also supports Kerberos based authentication in case Manila shares need
-to be exported and consumed across nodes in an Openstack compute cluster
-when nfs-ganesha would be mounted on each hypervisor in the cluster in
+share. Based on the NFS share ACL configurations, the exported share
+operation will succeed or fail. If the mount succeeds, all further
+operations performed from the client will succeed and Ganesha would
+route such requests to the storage backend through the corresponding
+filesystem FSAL. So tenant share separation is made possible based on
+NFS ACLs and access permissions. Further, nfs-ganesha also supports
+Kerberos based authentication in case Manila shares need to be exported
+and consumed across nodes in an Openstack compute cluster when
+nfs-ganesha would be mounted on each hypervisor in the cluster in
 Multi-head configuration.
 
 #### Advantages:
 
 -   Works with all guest operating systems that have a nfs client built
-    in. Standard and most widely available across all NFS client
-    versions.
+    in. Well standardized and widely available support.
+-   Does not require any VM/guest plugin installation or any Openstack
+    components to be modified to work with this approach.
+-   Works across the majority of the prevalent filesystem backends
+    and/or Storage Arrays without modifications.
 -   This approach most closely mirrors how guests interact with storage
     controllers in Cinder. The storage controller only needs to know
     about compute nodes and the hypervisor deals with the problem of
@@ -61,6 +64,12 @@ Multi-head configuration.
     from the instances need to be served by the storage layer. Thereby
     data access is sometimes faster, and the storage layer is less
     burdened.
+-   Being a user-space server, nfs-ganesha's cache-inode layer can grow
+    arbitrarily large, limited mostly (only) by the underlying hardware.
+    This supports greater scalability in terms of supporting larger
+    number of compute instances and share operations/requests.
+-   Extensible to support other multi-tenant use-cases like share
+    reservations, QoS requirements etc.
 
 #### Disadvantages:
 
@@ -74,3 +83,7 @@ Multi-head configuration.
     this availability support/infrastructure is mostly available as a
     separate Ganesha solution w.r.t. different filesystem backends.
 
+#### References:
+
+[1] <https://github.com/nfs-ganesha/nfs-ganesha/wiki> [2]
+<https://forge.gluster.org/nfs-ganesha-and-glusterfs-integration/pages/Home>
