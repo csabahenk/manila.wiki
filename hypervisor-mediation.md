@@ -38,8 +38,9 @@ client will succeed and Ganesha would route such requests to the storage
 backend through the appropriate FSAL. So tenant share separation is made
 possible based on NFS ACLs and access permissions. Further, nfs-ganesha
 also supports Kerberos based authentication in case Manila shares need
-to be exported and consumed across nodes in an Openstack compute
-cluster.
+to be exported and consumed across nodes in an Openstack compute cluster
+when nfs-ganesha would be mounted on each hypervisor in the cluster in
+Multi-head configuration.
 
 #### Advantages:
 
