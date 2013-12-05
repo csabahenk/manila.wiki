@@ -85,5 +85,7 @@ Multi-head configuration.
 
 #### References:
 
-[1] <https://github.com/nfs-ganesha/nfs-ganesha/wiki> [2]
+[1] <https://github.com/nfs-ganesha/nfs-ganesha/wiki>
+
+[2]
 <https://forge.gluster.org/nfs-ganesha-and-glusterfs-integration/pages/Home>
