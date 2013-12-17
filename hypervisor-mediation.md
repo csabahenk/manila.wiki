@@ -1,6 +1,8 @@
-### Hypervisor mediated storage access for NFS shares and Multi-tenancy
+Hypervisor mediated storage access for NFS shares and Multi-tenancy
+===================================================================
 
-### Architecture
+Architecture
+------------
 
 This document outlines an approach to achieving multi-tenancy using
 Manila OpenStack and the architecture/design considerations wrt enabling
@@ -42,7 +44,8 @@ and consumed across nodes in an Openstack compute cluster when
 nfs-ganesha would be mounted on each hypervisor in the cluster in
 Multi-head configuration.
 
-#### Advantages:
+Advantages:
+-----------
 
 -   Works with all guest operating systems that have a nfs client built
     in. Well standardized and widely available support.
@@ -71,7 +74,8 @@ Multi-head configuration.
 -   Extensible to support other multi-tenant use-cases like share
     reservations, QoS requirements etc.
 
-#### Disadvantages:
+Disadvantages:
+--------------
 
 -   Resources are consumed by nfs-ganesha as it runs on the hypervisor.
     Resource consumption by ganesha has been seen to be moderate across
@@ -83,7 +87,8 @@ Multi-head configuration.
     this availability support/infrastructure is mostly available as a
     separate Ganesha solution w.r.t. different filesystem backends.
 
-#### References:
+References:
+-----------
 
 [1] <https://github.com/nfs-ganesha/nfs-ganesha/wiki>
 
