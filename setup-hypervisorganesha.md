@@ -31,7 +31,7 @@ $ cmake -DUSE_FSAL_GLUSTER=ON  -DCURSES_LIBRARY=/usr/lib64 \
 >-DCURSES_INCLUDE_PATH=/usr/include/ncurses \
 >-DCMAKE_BUILD_TYPE=Maintainer ~/nfs-ganesha/src/
 $ make -j24 VERBOSE=1
-# make install
+$ sudo make install
 ```
 ####Setting ganesha configuration file
 ```
@@ -77,7 +77,7 @@ ___Prerequisites___
 Disable Gluster-NFS process that uses the same port (2049) as that used by
 NFS-Ganesha process .
 ```
-# gluster vol set testvol nfs.disable ON
+$ sudo gluster vol set testvol nfs.disable ON
 ```
 
 Make sure that the library libgfapi.so.0 is in the appropriate directory. If
@@ -85,11 +85,11 @@ GlusterFS is source installed, then the libgfapi libraries would by default be
 in /usr/local/lib, and the libfsalgluster.so wouldn't be able to access it.
 So you'd have to create a symlink as follows,
 ```
-# ln -s /usr/local/lib/libgfapi.so.0.0.0 /usr/lib64/libgfapi.so.0
+$ sudo ln -s /usr/local/lib/libgfapi.so.0.0.0 /usr/lib64/libgfapi.so.0
 ```
 Now you can __run NFS-Ganesha__
 ```
-# /usr/local/bin/ganesha.nfsd -f ~/ganesha.conf -L \
+$ sudo /usr/local/bin/ganesha.nfsd -f ~/ganesha.conf -L \
 >./nfs-ganesha.log -N NIV_FULL_DEBUG -d
 ```
 
