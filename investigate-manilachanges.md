@@ -24,8 +24,8 @@ But Manila needs network access to the service VM for exporting the volume. The
 the Manila node and use those to talk to service VMs
 1. assign global/floating IP to the service VM to which Manila can ssh.
 
-It was agreed on Jan 16th that approach would approach 1 will be implemented
-first. For such an approach, the following steps would be followed:
+It was agreed on Jan 16th that approach 1 would be implemented first. For such
+an approach, the following steps would be followed:
 
 - Create service VM.
 - Create Linux network name spaces (netn) {one netns for every neutron network}.
