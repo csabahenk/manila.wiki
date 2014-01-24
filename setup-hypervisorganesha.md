@@ -81,7 +81,7 @@ running you could do the following to kill it.
 ```
 Or if it's NFS kernel then,
 ```
-# systemctl stop nfs-kernel
+# systemctl stop nfs-server
 ```
 Make sure that the library libgfapi.so.0 is in the appropriate directory. If
 GlusterFS is source installed, then the libgfapi libraries would by default be
