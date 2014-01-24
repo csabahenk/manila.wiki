@@ -16,7 +16,7 @@ Setup OpenStack services using [DevStack's single node installation](http://devs
 ####Cloning and working with the right NFS-Ganesha source
 ```
 $ cd ~
-$ git clone --recursive git@github.com:nfs-ganesha/nfs-ganesha.git nfs-ganesha
+$ git clone --recursive https://github.com/nfs-ganesha/nfs-ganesha.git
 $ cd nfs-ganesha
 $ git checkout -b next  origin/next
 ```
@@ -29,7 +29,7 @@ $ mkdir ~/build
 $ cd ~/build
 $ cmake -DUSE_FSAL_GLUSTER=ON  -DCURSES_LIBRARY=/usr/lib64 \
 >-DCURSES_INCLUDE_PATH=/usr/include/ncurses \
->-DCMAKE_BUILD_TYPE=Maintainer ~/nfs-ganesha/src/
+>-DCMAKE_BUILD_TYPE:STRING=Debug ~/nfs-ganesha/src/
 $ make -j24 VERBOSE=1
 $ sudo make install
 ```
@@ -73,13 +73,16 @@ EXPORT
 ####Running NFS-Ganesha
 ___Prerequisites___
 
+Disable NFS process running on the machine. If Gluster-NFS process is
+running you could do the following to kill it.
 
-Disable Gluster-NFS process that uses the same port (2049) as that used by
-NFS-Ganesha process .
 ```
-$ sudo gluster vol set testvol nfs.disable ON
+# gluster vol list | xargs -I {} gluster vol set {} nfs.disable ON
 ```
-
+Or if it's NFS kernel then,
+```
+# systemctl stop nfs-kernel
+```
 Make sure that the library libgfapi.so.0 is in the appropriate directory. If
 GlusterFS is source installed, then the libgfapi libraries would by default be
 in /usr/local/lib, and the libfsalgluster.so wouldn't be able to access it.
