@@ -94,21 +94,27 @@ And then associate a share with a share-network id (?)
 
 
 ### References
-1. Manila chat logs [Jan 9th](http://eavesdrop.openstack.org/meetings/manila/2014/manila.2014-01-09-15.01.log.html),
+1.  Manila chat logs [Jan 9th](http://eavesdrop.openstack.org/meetings/manila/2014/manila.2014-01-09-15.01.log.html),
 [Jan 16th](http://eavesdrop.openstack.org/meetings/manila/2014/manila.2014-01-16-15.01.log.html)
-2. [API-doc](https://docs.google.com/document/d/1KIFlOvI_o_641JWIIDIXevuke9IKmun34s4z1VptGPY/edit)
+2.  [API-doc](https://docs.google.com/document/d/1KIFlOvI_o_641JWIIDIXevuke9IKmun34s4z1VptGPY/edit)
 on security-service and share-network APIs
-3. [Generic driver doc](https://docs.google.com/document/d/1kX7-S8aClxleydlbm6NmFEWirnyk7hsd4UhqxXcC0KA/edit)
-4. security-service related code:
-    - [security-service DB model and API](https://review.openstack.org/#/c/62917/) merged    
-    - [security-service controller API](https://review.openstack.org/#/c/66001/) merged
-    - [security-service client API](https://review.openstack.org/#/c/59466/) under review
-5. share-network related code:
-    - [share-network DB model and API](https://review.openstack.org/#/c/60241/) under review
-    - [share-network controller API](https://review.openstack.org/#/c/66587/) under review
-    - [share-network client API](https://review.openstack.org/#/c/59466/) under review
-6. Changes to share manager and drivers to [associate a share with a network](https://review.openstack.org/#/c/63386/) under review
-7. Generic driver related code:
-    - [generic driver code](https://review.openstack.org/#/c/67182/) work in progress
-    - [nova API for generic driver](https://review.openstack.org/#/c/65998/) work in progress
-    - [cinder API for generic driver](https://review.openstack.org/#/c/65658/) work in progress
+3.  [Generic driver doc](https://docs.google.com/document/d/1kX7-S8aClxleydlbm6NmFEWirnyk7hsd4UhqxXcC0KA/edit)
+4.  - Generic driver code is organized into following topics:
+
+        1. [topic:bp/join-tenant-network](https://review.openstack.org/#/q/project:stackforge/manila+branch:master+topic:bp/join-tenant-network,n,z)
+        2. [topic:bp/generic-driver](https://review.openstack.org/#/q/project:stackforge/manila+branch:master+topic:bp/generic-driver,n,z)
+
+    - A breakdown of these to commits (itemization / status might go out of date):
+        1. security-service related code:
+            - [security-service DB model and API](https://review.openstack.org/#/c/62917/) merged
+            - [security-service controller API](https://review.openstack.org/#/c/66001/) merged
+            - [security-service client API](https://review.openstack.org/#/c/59466/) under review
+        2. share-network related code:
+            - [share-network DB model and API](https://review.openstack.org/#/c/60241/) under review
+            - [share-network controller API](https://review.openstack.org/#/c/66587/) under review
+            - [share-network client API](https://review.openstack.org/#/c/59466/) under review
+        3. Changes to share manager and drivers to [associate a share with a network](https://review.openstack.org/#/c/63386/) under review
+        4. Generic driver related code:
+            - [generic driver code](https://review.openstack.org/#/c/67182/) work in progress
+            - [nova API for generic driver](https://review.openstack.org/#/c/65998/) work in progress
+            - [cinder API for generic driver](https://review.openstack.org/#/c/65658/) work in progress
