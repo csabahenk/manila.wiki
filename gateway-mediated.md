@@ -1,5 +1,5 @@
-Hypervisor mediated storage access for NFS shares and Multi-tenancy
-===================================================================
+Gateway mediated storage access for NFS shares and Multi-tenancy
+================================================================
 
 Architecture
 ------------
@@ -7,17 +7,21 @@ Architecture
 This document outlines an approach to achieving multi-tenancy using
 Manila OpenStack and the architecture/design considerations wrt enabling
 Multi-tenancy in the cloud using this approach. This model is based on
-the [Hypervisor mediated approach to Manila
-Networking](Manila_Networking#Hypervisor_Mediated "wikilink")
+the [Gateway mediated approach to Manila
+Networking](Manila_Networking#Gateway_Mediated "wikilink"). Here
+"gateway" is to be understood as the storage gateway, ie. the machine
+which is member a permanent network which contains the storage backends,
+and manages/mediates access from tenant machines to the storage
+backends.
 
-The approach taken is a hypervisor mediated one where the decision to
-allow tenant access to the intended Manila share is made in the
-hypervisor. Typically, each hypervisor can have multiple guest instances
-each of which is considered a tenant. The proposed design involves
-running a user-space NFS server on the hypervisor. Tenants rely on NFS
-clients to connect to this NFS server and consume any exported shares.
-The NFS server in turn is assumed to be capable enough, to talk to
-different storage backends and serve requests made by its clients.
+The approach taken is a gateway mediated one where the decision to allow
+tenant access to the intended Manila share is made in the gateway.
+Typically, each gateway can have multiple guest instances each of which
+is considered a tenant. The proposed design involves running a
+user-space NFS server on the gateway. Tenants rely on NFS clients to
+connect to this NFS server and consume any exported shares. The NFS
+server in turn is assumed to be capable enough, to talk to different
+storage backends and serve requests made by its clients.
 
 We propose to use nfs-ganesha[1][2] as the user-space NFS daemon in this
 architecture. This is based on the following: nfs-ganesha is easily
@@ -41,7 +45,7 @@ filesystem FSAL. So tenant share separation is made possible based on
 NFS ACLs and access permissions. Further, nfs-ganesha also supports
 Kerberos based authentication in case Manila shares need to be exported
 and consumed across nodes in an Openstack compute cluster when
-nfs-ganesha would be mounted on each hypervisor in the cluster in
+nfs-ganesha would be mounted on each gateway in the cluster in
 Multi-head configuration.
 
 Advantages:
@@ -55,18 +59,17 @@ Advantages:
     and/or Storage Arrays without modifications.
 -   This approach most closely mirrors how guests interact with storage
     controllers in Cinder. The storage controller only needs to know
-    about compute nodes and the hypervisor deals with the problem of
+    about compute nodes and the gateway deals with the problem of
     presenting the storage to the guest.
--   Security is enforced by the hypervisor. Backends need not support
-    any security to protect tenant data from other tenants (or even
-    enforce protection between instances of one tenant).
+-   Security is enforced by the gateway. Backends need not support any
+    security to protect tenant data from other tenants (or even enforce
+    protection between instances of one tenant).
 -   Further tenant separation is based on share permissions based on NFS
     ACLs and authentication. This is easily enforced.
 -   No dependence or interaction with Neutron
--   NFS server on the hypervisor performs caching. So not all requests
-    from the instances need to be served by the storage layer. Thereby
-    data access is sometimes faster, and the storage layer is less
-    burdened.
+-   NFS server on the gateway performs caching. So not all requests from
+    the instances need to be served by the storage layer. Thereby data
+    access is sometimes faster, and the storage layer is less burdened.
 -   Being a user-space server, nfs-ganesha's cache-inode layer can grow
     arbitrarily large, limited mostly (only) by the underlying hardware.
     This supports greater scalability in terms of supporting larger
@@ -77,7 +80,7 @@ Advantages:
 Disadvantages:
 --------------
 
--   Resources are consumed by nfs-ganesha as it runs on the hypervisor.
+-   Resources are consumed by nfs-ganesha as it runs on the gateway.
     Resource consumption by ganesha has been seen to be moderate across
     general workloads so we don't see this as a major impact to the
     overall architecture currently. Further tests need to be carried out
@@ -96,3 +99,4 @@ References:
 <https://forge.gluster.org/nfs-ganesha-and-glusterfs-integration/pages/Home>
 
 ![](Hypervisor-mediated.png "Hypervisor-mediated.png")
+
