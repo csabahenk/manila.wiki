@@ -1,0 +1,9 @@
+- sync up with [manila:d24b76b](https://github.com/stackforge/manila/commit/d24b76b4d7d1c6ae49b0ee147ff7f30c2507bd26)
+- info on Cirros image enhancement
+- info on persisting setup (ie. to work on reboot):
+    - services to en/disable
+    - permissive SELinux
+- info on Gluster backend (when it becomes publicly availble)
+- caveats
+    - RabbitMQ
+    - stale rpcbind registry
