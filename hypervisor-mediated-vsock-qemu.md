@@ -1,4 +1,6 @@
-# Meta-introduction
+# Hypervisor mediated multitenancy with Glusterfs and QEMU
+
+## Meta-introduction
 
 - This originally was to be a blueprint
 
@@ -10,7 +12,7 @@
 
    - *when to do* is too vauge at this point -- current project focus is on generic driver spinoffs, in particular team focus is on such a spinoff that leverages NFS Ganesha. This idea is completely unschedulabe at the moment, it might seem to be (and might end up to be) hand-wavy brainstorming, which is not the kind of stuff we want to fill public space with.
 
-# Synopsis
+## Synopsis
 
 One of the possible approaches to get at multitenancy in Manila is the [hypervisor mediated](Hyperhttps://wiki.openstack.org/wiki/Manila/Networking#Hypervisor_Mediated) one. According to it, virtualized guests are assumed and shares are connected to guests by a virtualization specific transport.
 
@@ -26,7 +28,7 @@ What we add here to the general idea is that the virtualized transport would be 
     - specific to guests running on vsock-capable virtualization technology
     - specific to GlusterFS share backend
 
-# Questions
+## Questions
 
 - which virtualization technologies do support vsock? Googling on it suggests it's originally a VMWare feature, so VMWare should be there, and QEMU is also supposed to support it (eventually?).
 
