@@ -98,5 +98,5 @@ References:
 [2]
 <https://forge.gluster.org/nfs-ganesha-and-glusterfs-integration/pages/Home>
 
-![](Hypervisor-mediated.png "Hypervisor-mediated.png")
+![](Gateway-mediated.png "Gateway-mediated.png")
 
