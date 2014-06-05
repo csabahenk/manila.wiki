@@ -38,9 +38,18 @@ connected to guests by a virtualization specific transport.
 
 What we add here to the general idea is that the virtualized transport
 would be the one called *vsock*, and the share backend would be
-GlusterFS. The main component to be implemented is a special vsock agent
-on the guest side that talks to the GlusterFS cluster that serves as a
-backend through the vsock channel. Thus in this case we can extend
+GlusterFS. Basically this implies two components to be implemented:
+
+-   a vsock agent on the guest side that talks to the GlusterFS cluster
+    that serves as a backend through the vsock channel;
+-   a layer (xlator?) or operation mode (volume option?) for GlusterFS
+    that allows us to restrict client access to a volume to a
+    subdirectory (enforcing tenant isolation as a share is a
+    subdirectory of volume. Alternatively to xlator/volume option
+    approaches, this feature can as well be implemented within the
+    aforementioned client.
+
+Thus in this case we can extend
 
 -   Disadvantages:
     -   specific to guests running on vsock-capable virtualization
