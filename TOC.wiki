@@ -1,3 +1,0 @@
-= Table of contents =
-
-<<toc / 1>>
