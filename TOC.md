@@ -1,13 +1,13 @@
-- [Home](Home)
+- [Home](Home): Welcome
 - [TOC-script](TOC-script)
 - [TOC](TOC)
 - [devstack-manila-fedora-TODO](devstack-manila-fedora-TODO)
-- [devstack-manila-fedora](devstack-manila-fedora)
-- [gateway-mediated](gateway-mediated)
-- [hypervisor-mediated-vsock-qemu](hypervisor-mediated-vsock-qemu)
-- [investigate-manilachanges](investigate-manilachanges)
-- [manila-gateway-writeup-TODO](manila-gateway-writeup-TODO)
-- [manila-gateway-writeup](manila-gateway-writeup)
+- [devstack-manila-fedora](devstack-manila-fedora): INSTALLING AND TESTING MANILA USING DEVSTACK ON A VM
+- [gateway-mediated](gateway-mediated): Gateway mediated storage access for NFS shares and Multi-tenancy
+- [hypervisor-mediated-vsock-qemu](hypervisor-mediated-vsock-qemu): Hypervisor mediated multitenancy with Glusterfs and QEMU
+- [investigate-manilachanges](investigate-manilachanges): Investigate Manila changes - generic driver, security-service, share-network
+- [manila-gateway-writeup-TODO](manila-gateway-writeup-TODO): TODO
+- [manila-gateway-writeup](manila-gateway-writeup): MANILA NETWORKING
 - [manilaganesha](manilaganesha)
-- [setup-glustersamba](setup-glustersamba)
+- [setup-glustersamba](setup-glustersamba): Work in Progress
 - [setup-hypervisorganesha](setup-hypervisorganesha)
