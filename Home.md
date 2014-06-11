@@ -4,6 +4,8 @@ Welcome to your wiki! This is the default page we've installed for your convenie
 
 ## Wiki [Table of Contents](TOC).
 
+Please see [TOC-script](TOC-script) wrt. TOC maintenance.
+
 ## Wiki features
 
 This wiki uses the [Markdown](http://daringfireball.net/projects/markdown/) syntax.
