@@ -1,0 +1,11 @@
+# This file lists the backlog work, i.e. writeups that are
+# yet to be converted to wiki format.
+
+1) Enabling internet access (aka external world IP access)
+to devstack nova instances.
+
+https://gist.github.com/dpkshetty/8667d1a7b2156d82ffd2
+
+2) SSL cert based GlusterFS setup.
+
+https://gist.github.com/dpkshetty/fcf35e87484a41add43e
