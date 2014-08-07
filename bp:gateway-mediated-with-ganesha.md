@@ -41,11 +41,11 @@ parties to provide their own for other FSALs.
 [1]: https://github.com/nfs-ganesha/nfs-ganesha/wiki
 
 [2]: Gateway mediated approach, general description:
-     https://wiki.openstack.org/wiki/Manila_Networking#Gateway_Mediated
+     https://wiki.openstack.org/wiki/Manila_Networking#Gateway_Mediated
 
 [3]: FSAL is Ganesha's term for a modular driver component, stands for
-     "File System Abstraction Layer". Here is the list of current ones:
-     https://github.com/nfs-ganesha/nfs-ganesha/wiki/Fsalsupport
+     "File System Abstraction Layer". Here is the list of current ones:
+     https://github.com/nfs-ganesha/nfs-ganesha/wiki/Fsalsupport
 
 [4]: Ganesha config spec: https://github.com/nfs-ganesha/nfs-ganesha/wiki/Configurationfile
 
