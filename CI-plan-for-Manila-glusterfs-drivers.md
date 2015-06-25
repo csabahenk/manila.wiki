@@ -4,14 +4,14 @@ Liberty-1
 This phase is reaching it's end so here we provide a summary of how the
 respective goals have been met.
 
--   Every driver must have an associated maintainer with
+-   > Every driver must have an associated maintainer with
     > contact information. We will create a
     > wiki/[etherpad](https://etherpad.openstack.org/p/manila-driver-maintainers)
     > to collect this information.
 
     Done.
 
--   Maintainers should understand the 3rd party CI requirement and have
+-   > Maintainers should understand the 3rd party CI requirement and have
     > a plan for how to meet the deadlines. A plan includes how and when
     > any needed materials will be obtained (hardware, other compute
     > resources, accounts, firewall exceptions etc).
@@ -19,7 +19,7 @@ respective goals have been met.
     Hardware we'd use the OpenStack infra, similar to how
     GlusterFS-cinder CI does.
 
--   Maintainers should already be in contact with \#openstack-infra and
+-   > Maintainers should already be in contact with \#openstack-infra and
     > other resources to get help with how to build a CI system if help
     > is needed.
 
