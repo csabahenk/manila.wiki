@@ -55,6 +55,6 @@ glusterfs-native requirements
     -   inject certificate
     -   install gluster client
 
-    (note: we feel this item is ambiguous, to be discussed with
-    community to find out the right approach)
+    (_note: we feel this item is ambiguous, to be discussed with
+    community to find out the right approach_)
 
