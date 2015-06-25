@@ -11,5 +11,5 @@
 ## glusterfs-native requirements
 
 -   ssl specific customization for devstack-plugin-glusterfs
--   tempest test cases cert based access type 
+-   tempest test cases for cert based access type 
 -   scenario test: implement certificate injection for test image
