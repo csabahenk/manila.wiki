@@ -1,14 +1,14 @@
-# common requirements
+## common requirements
 
 -   test tempest deployment
 -   basic customization for [devstack-plugin-glusterfs](https://github.com/stackforge/devstack-plugin-glusterfs)
 -   tempest rules
 
-# glusterfs requirements
+## glusterfs requirements
 
 -   devstack ganesha plugin
 
-# glusterfs-native requirements
+## glusterfs-native requirements
 
 -   ssl specific customization for devstack-plugin-glusterfs
 -   scenario test: implement certificate injection for test image
