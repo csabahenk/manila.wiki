@@ -63,7 +63,3 @@ within Liberty so we categorize it for now as future plan.
     guest:
     -   inject certificate
     -   install gluster client
-
-    (_note: we feel this item is ambiguous, to be discussed with
-    community to find out the right approach_)
-
