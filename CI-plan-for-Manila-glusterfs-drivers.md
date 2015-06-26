@@ -50,6 +50,15 @@ glusterfs-native requirements
 
 -   ssl specific customization for devstack-plugin-glusterfs
 -   tempest test cases for cert based access type
+
+Beyond Liberty
+==============
+
+The following items will require certain changes in the Manila
+tempest codebase and thus are more complex than the above items.
+However, it was indicated that these are not needed to be addressed
+within Liberty so we categorize it for now as future plan. 
+
 -   scenario tests: instrumentation for cert based access type; on
     guest:
     -   inject certificate
