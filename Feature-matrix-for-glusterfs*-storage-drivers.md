@@ -7,6 +7,8 @@ Explanation to the table below.
     -   The special value *Liberty* means that the driver method of that row has appeared in Liberty cycle thus it's not relevant for a Kilo feature matrix.
 -    The two latter colums represent the *glusterfs* and *glusterfs-native* storage drivers and the values specify the action taken in the backend.
 
+<!-- * -->
+
 - In terms of testing: entries in the driver columns can be mapped to a testing task.
 - In terms of development: driver methods which have respective cli command but the value is missing from a driver column can be interpreted as a case of incompleteness of the driver. (For those driver methods which don't have cli commands the situation is more complex and this table is not suitable for presenting driver status for them.)
 
