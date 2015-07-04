@@ -2,7 +2,7 @@
 
 Explanation to the table below.
 
--    the *driver method* column lists the methods a storage driver can implement, according to [driver.py docs]http://docs.openstack.org/developer/manila/devref/share.html#the-manila-share-driver-module
+-    the *driver method* column lists the methods a storage driver can implement, according to [driver.py docs](http://docs.openstack.org/developer/manila/devref/share.html#the-manila-share-driver-module)
 -    the *cli command* gives the respective subcommand of manila command line client (ie. which triggers the given method). Note that the correspondence is partial -- some driver methods are invoked internally instead of having triggered by a command (or REST API call), some commands (REST API calls) are handled without calling into the driver.
     -   the special value *Liberty* means that the driver method of that row has appeared in Liberty cycle thus it's not relevant for a Kilo feature matrix.
 -    the two latter colums represent the *glusterfs* and *glusterfs-native* storage drivers and the values specify the action taken in the backend.
