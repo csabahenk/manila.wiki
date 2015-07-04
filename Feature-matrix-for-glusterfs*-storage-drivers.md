@@ -9,8 +9,6 @@ Explanation to the table below.
 
 In terms of testing: entries in the driver columns can be mapped to a testing task.
 
-(Nb. I took the name of the *choose_share_server_compatible_with_share* into two parts as the lengthiness of this method name increases the width to a degree that's detrimental to the rendering of the table.)
-
 <table>
   <tr>
     <th>driver method</th>
