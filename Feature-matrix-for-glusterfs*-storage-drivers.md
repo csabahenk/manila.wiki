@@ -84,7 +84,7 @@ In terms of testing: entries in the driver columns can be mapped to a testing ta
   <tr>
     <td>deny_access</td>
     <td>access-deny</td>
-    <td>removing export (gluter-nfs or ganesha)</td>
+    <td>removing export (gluster-nfs or ganesha)</td>
     <td> removing a CN from <code>auth.ssl-allow</code>
     </td>
   </tr>
