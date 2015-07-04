@@ -7,8 +7,9 @@ Explanation to the table below.
     -   the special value *Liberty* means that the driver method of that row has appeared in Liberty cycle thus it's not relevant for a Kilo feature matrix.
 -    the two latter colums represent the *glusterfs* and *glusterfs-native* storage drivers and the values specify the action taken in the backend.
 
-In terms of testing: entries in the driver colums can be mapped to a testing task.
+In terms of testing: entries in the driver columns can be mapped to a testing task.
 
+(Nb. I took the name of the *choose_share_server_compatible_with_share* into two parts as the lengthiness of this method name increases the width to a degree that's detrimental to the rendering of the table.)
 
 <table>
   <tr>
@@ -37,7 +38,7 @@ In terms of testing: entries in the driver colums can be mapped to a testing tas
     <td></td>
   </tr>
   <tr>
-    <td>choose_share_server_compatible_with_share</td>
+    <td>choose_share_server_ compatible_with_share</td>
     <td> <em>Liberty</em>
     </td>
     <td></td>
@@ -171,4 +172,3 @@ In terms of testing: entries in the driver colums can be mapped to a testing tas
     <td></td>
   </tr>
 </table>
-
