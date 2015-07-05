@@ -55,7 +55,7 @@ How to interpret the table:
   </tr>
   <tr>
     <td>create_share_from_snapshot</td>
-    <td>create `--snapshot-id`</td>
+    <td>create <code>--snapshot-id</code></td>
     <td></td>
     <td></td>
   </tr>
