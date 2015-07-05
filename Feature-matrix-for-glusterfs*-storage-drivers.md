@@ -41,15 +41,15 @@ How to interpret the table:
   </tr>
   <tr>
     <td>choose_share_server_ compatible_with_share</td>
-    <td> <em>Liberty</em>
+    <td><em>Liberty</em>
     </td>
-    <td>N/A</td>
-    <td>N/A</td>
+    <td><em>N/A</em></td>
+    <td><em>N/A</em></td>
   </tr>
   <tr>
     <td>create_share</td>
     <td>create</td>
-    <td> <code>mkdir</code>
+    <td><code>mkdir</code>
     </td>
     <td>grab a volume from pool</td>
   </tr>
@@ -74,7 +74,7 @@ How to interpret the table:
   <tr>
     <td>delete_share</td>
     <td>delete</td>
-    <td> <code>rm -rf</code>
+    <td><code>rm -rf</code>
     </td>
     <td> volume delete &amp; <code>rm -rf</code>
     </td>
@@ -112,10 +112,10 @@ How to interpret the table:
   </tr>
   <tr>
     <td>extend_share</td>
-    <td> <em>Liberty</em>
+    <td><em>Liberty</em>
     </td>
-    <td>N/A</td>
-    <td>N/A</td>
+    <td><em>N/A</em></td>
+    <td><em>N/A</em></td>
   </tr>
   <tr>
     <td>get_network_allocations_number</td>
@@ -131,10 +131,10 @@ How to interpret the table:
   </tr>
   <tr>
     <td>get_share_server_pools</td>
-    <td> <em>Liberty</em>
+    <td><em>Liberty</em>
     </td>
-    <td>N/A</td>
-    <td>N/A</td>
+    <td><em>N/A</em></td>
+    <td><em>N/A</em></td>
   </tr>
   <tr>
     <td>get_share_stats</td>
@@ -156,10 +156,10 @@ How to interpret the table:
   </tr>
   <tr>
     <td>shrink_share</td>
-    <td> <em>Liberty</em>
+    <td><em>Liberty</em>
     </td>
-    <td>N/A</td>
-    <td>N/A</td>
+    <td><em>N/A</em></td>
+    <td><em>N/A</em></td>
   </tr>
   <tr>
     <td>teardown_server</td>
