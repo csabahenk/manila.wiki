@@ -43,8 +43,8 @@ How to interpret the table:
     <td>choose_share_server_ compatible_with_share</td>
     <td> <em>Liberty</em>
     </td>
-    <td></td>
-    <td></td>
+    <td>N/A</td>
+    <td>N/A</td>
   </tr>
   <tr>
     <td>create_share</td>
@@ -114,8 +114,8 @@ How to interpret the table:
     <td>extend_share</td>
     <td> <em>Liberty</em>
     </td>
-    <td></td>
-    <td></td>
+    <td>N/A</td>
+    <td>N/A</td>
   </tr>
   <tr>
     <td>get_network_allocations_number</td>
@@ -133,8 +133,8 @@ How to interpret the table:
     <td>get_share_server_pools</td>
     <td> <em>Liberty</em>
     </td>
-    <td></td>
-    <td></td>
+    <td>N/A</td>
+    <td>N/A</td>
   </tr>
   <tr>
     <td>get_share_stats</td>
@@ -158,8 +158,8 @@ How to interpret the table:
     <td>shrink_share</td>
     <td> <em>Liberty</em>
     </td>
-    <td></td>
-    <td></td>
+    <td>N/A</td>
+    <td>N/A</td>
   </tr>
   <tr>
     <td>teardown_server</td>
