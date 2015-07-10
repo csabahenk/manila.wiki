@@ -76,7 +76,7 @@ How to interpret the table:
     <td>delete</td>
     <td><code>rm -rf</code>
     </td>
-    <td> volume delete &amp; <code>rm -rf</code>
+    <td><code>find -mindepth 1 -delete</code>
     </td>
   </tr>
   <tr>
