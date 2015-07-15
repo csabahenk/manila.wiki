@@ -109,9 +109,9 @@ This means, we will bring up the interface, and plug it into br-ex OVS bridge as
 
 Reboot or, alternatively:
  
-#service network restart
-#service neutron-openvswitch-agent restart
-#service neutron-server restart
+     service network restart
+     service neutron-openvswitch-agent restart
+     service neutron-server restart
 
 
 #### Modify network configuration:
