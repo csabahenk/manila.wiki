@@ -78,15 +78,15 @@ http://dcshetty.blogspot.in/2015/01/using-glusterfs-native-driver-in.html
 	vim /etc/sysconfig/network-scripts/ifcfg-br-ex
 	cat /etc/sysconfig/network-scripts/ifcfg-br-ex
 
-DEVICE=br-ex
-DEVICETYPE=ovs
-TYPE=OVSBridge
-BOOTPROTO=static
-IPADDR=10.70.36.11
-NETMASK=255.255.254.0
-GATEWAY=10.70.37.254
-DNS1=10.70.34.2
-ONBOOT=yes
+        DEVICE=br-ex
+        DEVICETYPE=ovs
+        TYPE=OVSBridge
+        BOOTPROTO=static
+        IPADDR=10.70.36.11
+        NETMASK=255.255.254.0
+        GATEWAY=10.70.37.254
+        DNS1=10.70.34.2
+        ONBOOT=yes
 
 
 3) Make /etc/sysconfig/network-scripts/ifcfg-eth0 resemble (no BOOTPROTO!): 
@@ -94,13 +94,13 @@ ONBOOT=yes
 	vim /etc/sysconfig/network-scripts/ifcfg-enp3s0f0
 	cat /etc/sysconfig/network-scripts/ifcfg-enp3s0f0
 
-         DEVICE="enp3s0f0"
-         ONBOOT=yes
-         TYPE=OVSPort
-         DEVICETYPE=ovs
-         OVS_BRIDGE=br-ex
-         ONBOOT=yes
-         HWADDR="00:25:90:93:5f:78"
+        DEVICE="enp3s0f0"
+        ONBOOT=yes
+        TYPE=OVSPort
+        DEVICETYPE=ovs
+        OVS_BRIDGE=br-ex
+        ONBOOT=yes
+        HWADDR="00:25:90:93:5f:78"
 
 
 This means, we will bring up the interface, and plug it into br-ex OVS bridge as a port, providing the uplink connectivity. 
@@ -184,12 +184,12 @@ So now we have a private network and public network communicating through a rout
 4) Get the list of networks,
 
 	neutron net-list
-+--------------------------------------+------------------+----------------------------------------------------+
-| id                                   | name             | subnets                                            |
-+--------------------------------------+------------------+----------------------------------------------------+
-| 78eaafe5-9255-4ddc-9ddc-ff02271502a6 | private          | cde02214-6211-4dcb-bffb-318d057b2235 10.0.0.0/24   |
-| 9e3cae30-e292-4f62-89f9-8e8090b1edf8 | external_network | 490b535e-ca74-4812-a544-1dfd4a7fcb1b 10.70.36.0/23 |
-+--------------------------------------+------------------+----------------------------------------------------+
+	+--------------------------------------+------------------+----------------------------------------------------+
+	| id                                   | name             | subnets                                            |
+	+--------------------------------------+------------------+----------------------------------------------------+
+	| 78eaafe5-9255-4ddc-9ddc-ff02271502a6 | private          | cde02214-6211-4dcb-bffb-318d057b2235 10.0.0.0/24   |
+	| 9e3cae30-e292-4f62-89f9-8e8090b1edf8 | external_network | 490b535e-ca74-4812-a544-1dfd4a7fcb1b 10.70.36.0/23 |
+	+--------------------------------------+------------------+----------------------------------------------------+
 
 5) Check the list of OS flavours available and spawn a VM selecting the preferred flavour. The key generated previously should be added to have passwordless ssh to and between the VMs. The net-id should be the id of private n/w 
 
