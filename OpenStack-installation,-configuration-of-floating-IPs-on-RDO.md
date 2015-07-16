@@ -1,3 +1,5 @@
+**Author: Karthick Ramdoss ([@kramdoss](https://github.com/kramdoss))**
+
 I'm dumping here the steps followed to configure RDO as a single node deployment. This will serve as a reference document.
 
 #### Install Openstack on a single node server:
