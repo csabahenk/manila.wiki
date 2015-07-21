@@ -1,6 +1,8 @@
-# STEPS TO CONFIGURE MANILA ON RHELOSP7 USING PACKSTACK INSTALLATION
+# Installing and Configuring Manila (with RHGS 3.1 as the storage backend) on RHEL OSP 7 using Packstack installer
 
-#### 1.1 Install openstack
+Following are the steps required to install, configure, and use Manila with RHGS 3.1 as the storage backend for the Manila shares on a Packstack all-in-one deployment of OpenStack.
+
+### 1.1 Install OpenStack
 
 The installation process includes the following steps:
 
@@ -8,11 +10,11 @@ The installation process includes the following steps:
 
  2. Ensure Network Manager is turned off.
 
- 3.Run the Packstack deployment tool.
+ 3. Run the Packstack deployment tool.
 
 
 
-#### 1.1.1 Enable openstack repositories
+#### 1.1.1 Enable OpenStack repositories
 
 1) If you have not done so already, register for Red Hat Subscription  Management (requires your subscription user name and password):
 
@@ -67,7 +69,7 @@ The installation process includes the following steps:
     #  reboot  
 
 
-1.2.3. Install and Run Packstack to Deploy OpenStack
+#### 1.1.3. Install and Run Packstack to deploy OpenStack
 
 1) Install the Packstack package:
 
@@ -77,7 +79,7 @@ The installation process includes the following steps:
 
     # packstack --gen-answer-file=answer.txt
 
-3) search for 'CONFIG_MANILA_INSTALL'  and change it to 'y'. By default, this is set to 'n'. Save and exit.
+3) Look for 'CONFIG_MANILA_INSTALL'  and change it to 'y'. By default, this is set to 'n'. Save and exit.
 
   >  # Specify 'y' to install OpenStack Shared File System (manila). ['y',
   >  # 'n']
@@ -88,21 +90,33 @@ The installation process includes the following steps:
 
       # packstack --answer-file=answer.txt
 
-This completes the packstack installation for 'kilo' release with manila enabled.
+This completes the packstack installation for 'Kilo' release with Manila enabled.
 
-####  1.2 Configure Networking
+###  1.2 Configure Networking
 
-Follow the steps in this [link](https://access.redhat.com/articles/1146173) to configure networking.
+Follow the steps in sections "Clear Packstack's Default Network configuration", "Map the NIC to the bridge", "Create the New OpenStack Network topology"  in this [link](https://access.redhat.com/articles/1146173) to configure networking. This is a fairly standard procedure to setup networking for an OpenStack deployment.The steps mentioned are for a physical machine, but should apply to a VM too. 
 
-#### 1.3 Configure Nova VM and assign floating IP
+Note: The steps in the link were verified on only a physical machine.
+
+### 1.3 Configure Nova VM and assign floating IP
+
+Create a Nova VM that would serve as the Manila client. And assign a floating IP to the VM to make it accessible to the external or public network. 
 
 #### 1.3.1 Configure Nova VM
 
-1) Check the list of images available
-       
-      [root@host~(keystone_admin)]#  glance image-show centos
+1) Login as 'admin' user and tenant. Check the list of images available. Packstack would have two installed two images , cirros and manila-service-images. The Operating Systems of the two images are light-weight. It might not be trivial to install additional software in them.
+                                 
+      [root@host~(keystone_admin)]#  glance image-list
+  
+Instead use a CentOS image, download the image and make it available to glance as follow,
+   
+      [root@host~(keystone_admin)]# wget cloud.centos.org/centos/7/images/CentOS-7-x86_64-GenericCloud-1503.qcow2
 
-2) Create a key to have passwordless ssh 
+      [root@host~(keystone_admin)]# glance image-create --name "centos" --is-public true --disk-format qcow2 --container-format bare --file ~/CentOS-7-x86_64-GenericCloud-1503.qcow2
+    
+      [root@host~(keystone_admin)]# glance image-list
+
+2) Create a key to be injected into the nova VM for access. 
 	
       [root@host~(keystone_admin)]# nova keypair-add --pub_key ~/.ssh/id_rsa.pub admin_key
 
@@ -112,41 +126,37 @@ Follow the steps in this [link](https://access.redhat.com/articles/1146173) to c
      +--------------------------------------+------------------+----------------------------------------------------+
      | id                                   | name             | subnets                                            |
           +--------------------------------------+------------------+----------------------------------------------------+
-     | 78eaafe5-9255-4ddc-9ddc-ff02271502a6 | private          | cde02214-6211-4dcb-bffb-318d057b2235 10.0.0.0/24   |
+     | 78eaafe5-9255-4ddc-9ddc-ff02271502a6 | private_vmsubnet   | cde02214-6211-4dcb-bffb-318d057b2235 10.0.0.0/24   |
      | 9e3cae30-e292-4f62-89f9-8e8090b1edf8 | external_network | 490b535e-ca74-4812-a544-1dfd4a7fcb1b 10.70.36.0/23 |
      +--------------------------------------+------------------+----------------------------------------------------+
 
-4) Check the list of OS flavours available and spawn a VM selecting the preferred flavour. The key generated previously should be added to enable login access to VMs. The net-id should be the id of private n/w 
+4) Check the list of OS flavours available and spawn a VM selecting the appropriate flavor. For the "centos" image, the flavor 'small' needs to be used. And the key generated previously should be added to enable login access to VMs. The net-id should be the id of private network, private_vmsubnet. 
 
       [root@host~(keystone_admin)]# nova flavor-list
       [root@host~(keystone_admin)]# nova boot --image centos --key admin_key --flavor m1.small --nic net-id=78eaafe5-9255-4ddc-9ddc-ff02271502a6 --poll centos-vm
 
-The VMs generated will not be accessible unless neutron security groups are updated to allow ssh. Multiple tenants will be allowed to be hosted on open stack. So it is important to segregate network between tenants. security group is a feature on neutron which provides restriction between tenants.
+  Check the status and ip address of the centos-vm by,
+      [root@host~(keystone_admin)]# nova list
 
-5) Run through these two commands to find out the list of security-groups anf tenants. 
+The VMs spawned will not be accessible unless neutron security groups are updated to allow ssh. 
 
-	[root@host~(keystone_admin)]# neutron security-group-list
+5) Figure out the security group belonging to the tenant. To do that begin by finding the id of the current tenant, admin.
+	
 	[root@host~(keystone_admin)]# keystone tenant-list
-
-6) Run through these two commands to find out security group and tenant mapping.
-
-	[root@host~(keystone_admin)]# neutron security-group-show 9b050cb7-e840-42d2-83cc-d91d9e955065
-	[root@host~(keystone_admin)]# neutron security-group-show b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
-	[root@host~(keystone_admin)]# neutron security-group-show dbb2901d-0f3d-432e-b751-707e23d36666 
-
-7) Run through these commands to find out on which tenant does the newly created VM 
-
-	[root@host~(keystone_admin)]# nova list
-	[root@host~(keystone_admin)]# nova show centos-vm
-
-8) Add rules to the security group to allow tcp and icmp access.
+  
+ List the security groups, and see the details of each of the security-groups to figure out the one that belongs to tenant 'admin'.
+        [root@host~(keystone_admin)]# neutron security-group-list
+	[root@host~(keystone_admin)]# neutron security-group-show <security-group-id>
+	
+6) Add rules to the security group to allow ssh and ping to the VM.
 
 	[root@host~(keystone_admin)]# neutron security-group-rule-create --protocol tcp --port-range-min 22 --port-range-max 22 --direction ingress b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
 	[root@host~(keystone_admin)]# neutron security-group-rule-create --protocol icmp --direction ingress b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
+   Check whether the above rules have been added.
 	[root@host~(keystone_admin)]# neutron security-group-show b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
 
 
-Note: VMs generated can be accessed internally using the following commands. We access the VMs through the virtual router created.
+7) Access the spawned VM by executing commands in the network namespace prefixed with 'qrouter',
 
 	[root@host~(keystone_admin)]# sudo ip netns
 	[root@host~(keystone_admin)]# sudo ip netns exec qrouter-98f16bc7-b43e-4389-9c92-a701a7cc8dac ping 10.0.0.4
@@ -156,7 +166,7 @@ Note: VMs generated can be accessed internally using the following commands. We 
 
 1) Generate a floating IP
 
-	[root@host~(keystone_admin)]# neutron floatingip-create public
+	[root@host~(keystone_admin)]# neutron floatingip-create <name or ID of floating-ip pool>
 
 2) Get the list of floating IPs to see unmapped IPs and select the 'id' of floating-ip to be mapped
 
@@ -167,31 +177,27 @@ Note: VMs generated can be accessed internally using the following commands. We 
 	[root@host~(keystone_admin)]# nova show centos-vm
 	[root@host~(keystone_admin)]# neutron port-list
 
-4) Associate the id of floating-ip to port-id of the VM
+4) Associate the id of floating-ip to port-id of the VM.
 
-	[root@host~(keystone_admin)]# neutron floatingip-associate b50b1086-b506-424f-9c9e-9620365a58ba e803ff78-e06f-4ec1-8957-36dbf1e593a6
+	[root@host~(keystone_admin)]# neutron floatingip-associate <floatingip_id> <port-id>
 
-5) Ping and ssh to the VM using floating IP
+5) Ping and ssh to the VM using floating IP.
 	
-	[root@host~(keystone_admin)]# ping 10.70.36.85
-	[root@host~(keystone_admin)]# ssh centos@10.70.36.85
-
-
-
-
+	[root@host~(keystone_admin)]# ping <floating ip>
+	[root@host~(keystone_admin)]# ssh centos@<floating ip>
 
 
 #### 1.4 Configure Manila for glusterFS native driver
 
 1) Following modifications has to be made to /etc/manila/manila.conf
 
-     enabled_share_backends=gluster-gv0
+     enabled_share_backends=glusternative1
      enabled_share_protocols=GLUSTERFS
 
-     [gluster-gv0]
-     share_backend_name = gluster-gv0
+     [glusternative1]
+     share_backend_name = GLUSTERNATIVE
      share_driver = manila.share.drivers.glusterfs_native.GlusterfsNativeShareDriver
-     glusterfs_targets = root@10.70.37.133
+     glusterfs_server = root@<ip of the remote gluster node>
      glusterfs_volume_pattern = manila-share-volume-#{size}G-\d+$
      driver_handles_share_servers=False
 
@@ -202,9 +208,9 @@ Note: VMs generated can be accessed internally using the following commands. We 
   * Define 'share driver' to use 'manila.share.drivers.glusterfs_native.GlusterfsNativeShareDriver'
   *  'glusterfs_targets' has to be set to one of the gluster cluster's node IP
   *  'glusterfs_volume_pattern' is used to filter GlusterFS volumes for share creation. The regex template can contain the #{size} parameter which matches a number (sequence of digits) and the value shall be intepreted as size of the volume in GB. Examples: manila-share-volume-\d+$, manila-share-volume-#{size}G-\d+$; with matching volume names, respectively: manila-share-volume-12, manila-share-volume-3G-13”. In latter example, the number that matches #{size}, that is, 3, is an indication that the size of volume is 3G.
-  *  'driver_handles_share_servers' has to be set to false as glusterFS native driver doesn't handle share servers
+  *  'driver_handles_share_servers' has to be set to false as glusterfs_native driver doesn't handle share servers
 
-2) Copy the private key of root to /vsar/lib/manila/.ssh/
+2) Copy the private key of root to /var/lib/manila/.ssh/
 
            cp /root/.ssh/id_rsa /var/lib/manila/.ssh/id_rsa
 
@@ -221,17 +227,17 @@ Note: VMs generated can be accessed internally using the following commands. We 
          systemctl status openstack-manila-scheduler
 
 
-#### 1.5 Setting up gluster shares using manila:
+#### 1.5 Creating shares using Manila:
 
-Remember to configure gluster volumes with names that would match the regex pattern defined in manila.conf
+Remember to configure gluster volumes made of thin logical volume bricks with names that would match the regex pattern defined in manila.conf
 
-1) Define the type of manila volume that will be used.
+1) Define the type of manila share that will be used.
 
        [root@host~(keystone_admin)]#  manila type-create glusterfs_native false
 
 2) Define the backend name that the above created share type will use.
 
-      [root@host~(keystone_admin)]#  manila type-key glusterfs_native set share_backend_name='gluster-gv0'
+      [root@host~(keystone_admin)]#  manila type-key glusterfs_native set share_backend_name='GLUSTERNATIVE'
 
 3) Verify if the manila type is created
 
@@ -243,36 +249,34 @@ Remember to configure gluster volumes with names that would match the regex patt
 
 5) create a manila share
 
-        [root@host~(keystone_admin)]# manila create --share-type glusterfs_native --name native-share-00 glusterfs 10
+        [root@host~(keystone_admin)]# manila create --share-type glusterfs_native --name native-share-00 glusterfs <size>
 
 
 #### 1.6 Mount shares on Nova VM
 
 Prerequisites:
   * Gluster client packages have to be installed on RHELOSP7 server and all the nova VMs that is going to mount the share.
-  * SSL configuration have to be done on nova VMs to mount manila glusterfs native shares. Please follow the Redhat Gluster Storage administration guide for 3.1 to configure SSL on nova VMs.
+  * SSL configuration have to be done on nova VMs to mount manila glusterfs native shares. Please follow the [Redhat Gluster Storage administration guide for 3.1](http://jenkinscat.gsslab.pnq.redhat.com:8080/job/doc-Red_Hat_Gluster_Storage-3.1-Administration_Guide%20%28html-single%29/lastStableBuild/artifact/tmp/en-US/html-single/index.html#chap-Network_Encryption)to configure SSL on nova VMs.
 
-1) Check the available manila shares
+1) Check the available manila share
 
        [root@host~(keystone_admin)]# manila list
 
-2) Check the authorized list of VMs that can access the share
 
-       [root@host~(keystone_admin)]# manila access-list 88637175-60c9-4f91-96b8-e7227d41fada
 
-3) Provide 'cert' based access of manila shares to nova VMs. 
+2) Provide 'cert' based access of manila shares to nova VM. 
 
-       [root@host~(keystone_admin)]# manila access-allow 88637175-60c9-4f91-96b8-e7227d41fada cert os_centos7_02
+       [root@host~(keystone_admin)]# manila access-allow <manila-share-id> cert <common name of the VM>
 
 Note: The certificate name of the VM would be the common name that was used to generate private keys
 
-4) check if access is provided to the VM 
+3) check if access is provided to the VM 
 
-       [root@host~(keystone_admin)]# manila access-list 88637175-60c9-4f91-96b8-e7227d41fada
+       [root@host~(keystone_admin)]# manila access-list <share-id>
 
-5) Now mount the share from Nova VM
+4) Now mount the share from Nova VM
 
-       [centos@centos7~]$ mount -t glusterfs 10.70.37.133:/manila-share-volume-50G-01 /mnt/glustervolume-01
+       [centos@centos7~]$ mount -t glusterfs <gluster-server-ip>:/<gluster-vol> <mntpoint>
 
 #### 1.7 Supported Operations using native driver
 
@@ -283,7 +287,7 @@ Note: The certificate name of the VM would be the common name that was used to g
 
  * Delete GlusterFS Share
 
-            [root@host~(keystone_admin)]# manila delete 88637175-60c9-4f91-96b8-e7227d41fada
+            [root@host~(keystone_admin)]# manila delete <share-id>
 
  * Allow GlusterFS Share access (rw)
 
