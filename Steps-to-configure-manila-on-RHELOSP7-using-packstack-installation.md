@@ -258,17 +258,17 @@ Prerequisites:
 
 2) Check the authorized list of VMs that can access the share
 
-       [root@host~(keystone_admin)]# manila access-list native-share-00
+       [root@host~(keystone_admin)]# manila access-list 88637175-60c9-4f91-96b8-e7227d41fada
 
 3) Provide 'cert' based access of manila shares to nova VMs. 
 
-       [root@host~(keystone_admin)]# manila access-allow native-share-00 cert os_centos7_02
+       [root@host~(keystone_admin)]# manila access-allow 88637175-60c9-4f91-96b8-e7227d41fada cert os_centos7_02
 
 Note: The certificate name of the VM would be the common name that was used to generate private keys
 
 4) check if access is provided to the VM 
 
-       [root@host~(keystone_admin)]# manila access-list native-share-00
+       [root@host~(keystone_admin)]# manila access-list 88637175-60c9-4f91-96b8-e7227d41fada
 
 5) Now mount the share from Nova VM
 
@@ -283,19 +283,19 @@ Note: The certificate name of the VM would be the common name that was used to g
 
  * Delete GlusterFS Share
 
-            [root@host~(keystone_admin)]# manila delete native-share-00
+            [root@host~(keystone_admin)]# manila delete 88637175-60c9-4f91-96b8-e7227d41fada
 
  * Allow GlusterFS Share access (rw)
 
-            [root@host~(keystone_admin)]# manila access-allow native-share-00 cert os_centos7_02
+            [root@host~(keystone_admin)]# manila access-allow 88637175-60c9-4f91-96b8-e7227d41fada cert os_centos7_02
 
  * Deny GlusterFS Share access
             
-            [root@host~(keystone_admin)]# manila access-deny native-share-00 os_centos7_02
+            [root@host~(keystone_admin)]# manila access-deny 88637175-60c9-4f91-96b8-e7227d41fada os_centos7_02
 
  * Create GlusterFS Snapshot
 
-            [root@host~(keystone_admin)]# manila snapshot-create native-share-00 --name manila-share-volume-100G-01-snapshot-01
+            [root@host~(keystone_admin)]# manila snapshot-create 88637175-60c9-4f91-96b8-e7227d41fada --name manila-share-volume-100G-01-snapshot-01
 
  * Delete GlusterFS Snapshot
             
