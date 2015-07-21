@@ -1,0 +1,322 @@
+# STEPS TO CONFIGURE MANILA ON RHELOSP7 USING PACKSTACK INSTALLATION
+
+#### 1.1 Install openstack
+
+The installation process includes the following steps:
+
+ 1. Ensure that you have enabled the correct software repositories using Red Hat Subscription Management.
+
+ 2. Ensure Network Manager is turned off.
+
+ 3.Run the Packstack deployment tool.
+
+
+
+#### 1.1.1 Enable openstack repositories
+
+1) If you have not done so already, register for Red Hat Subscription  Management (requires your subscription user name and password):
+
+        #  subscription-manager register    
+        #  subscription-manager subscribe --auto 
+
+2) Clear all repositories:
+
+        # subscription-manager repos --disable=*  
+
+3) Enable the RHEL repositories:
+
+        # subscription-manager repos --enable=rhel-7-server-rpms 
+
+4) create a repository for RHELOSP - create a file named RH7-RHOS-7.0.repo under /etc/yum.repos.d/ and add the links to latest repository
+
+      [RH7-RHOS-7.0]
+      name=RH7-RHOS-7.0
+      baseurl=http://download.lab.bos.redhat.com/rel-eng/OpenStack/7.0-RHEL-7-Beta/2015-06-26.1/RH7-RHOS-7.0/$basearch/os
+      gpgcheck=0
+      enabled=1
+
+      [RH7-RHOS-7.0-debug]
+      name=RH7-RHOS-7.0 Debuginfo
+      baseurl=http://download.lab.bos.redhat.com/rel-eng/OpenStack/7.0-RHEL-7-Beta/2015-06-26.1/RH7-RHOS-7.0/$basearch/debuginfo
+      gpgcheck=0
+      enabled=0
+
+      [RH7-RHOS-7.0-sources]
+      name=RH7-RHOS-7.0 Sources
+      baseurl=http://download.lab.bos.redhat.com/rel-eng/OpenStack/7.0-RHEL-7-Beta/2015-06-26.1/RH7-RHOS-7.0/source
+      gpgcheck=0
+      enabled=0
+
+5) Install utility packages
+
+      # yum install -y yum-utils
+
+6) Update everything:
+
+      #  yum update -y  
+
+
+#### 1.1.2 Disable Network Manager
+
+1) OpenStack networking currently does not work on systems that have the Network Manager (NetworkManager) service enabled. To disable Network Manager, run:
+
+    #  systemctl disable NetworkManager 
+
+2) Reboot the system:
+
+    #  reboot  
+
+
+1.2.3. Install and Run Packstack to Deploy OpenStack
+
+1) Install the Packstack package:
+
+    #  yum install -y openstack-packstack
+
+2) Kilo release by default doesn't  have 'Manila' enabled. Answer key has to be modified before running  packstack installation.
+
+    # packstack --gen-answer-file=answer.txt
+
+3) search for 'CONFIG_MANILA_INSTALL'  and change it to 'y'. By default, this is set to 'n'. Save and exit.
+
+  >  # Specify 'y' to install OpenStack Shared File System (manila). ['y',
+  >  # 'n']
+  > CONFIG_MANILA_INSTALL=y
+
+
+4) Run the packstack installation with the custom generated answer file
+
+      # packstack --answer-file=answer.txt
+
+This completes the packstack installation for 'kilo' release with manila enabled.
+
+####  1.2 Configure Networking
+
+Follow the steps in this [link](https://access.redhat.com/articles/1146173) to configure networking.
+
+#### 1.3 Configure Nova VM and assign floating IP
+
+#### 1.3.1 Configure Nova VM
+
+1) Check the list of images available
+       
+      [root@host~(keystone_admin)]#  glance image-show centos
+
+2) Create a key to have passwordless ssh 
+	
+      [root@host~(keystone_admin)]# nova keypair-add --pub_key ~/.ssh/id_rsa.pub admin_key
+
+3) Get the list of networks,
+
+      [root@host~(keystone_admin)]# neutron net-list
+     +--------------------------------------+------------------+----------------------------------------------------+
+     | id                                   | name             | subnets                                            |
+          +--------------------------------------+------------------+----------------------------------------------------+
+     | 78eaafe5-9255-4ddc-9ddc-ff02271502a6 | private          | cde02214-6211-4dcb-bffb-318d057b2235 10.0.0.0/24   |
+     | 9e3cae30-e292-4f62-89f9-8e8090b1edf8 | external_network | 490b535e-ca74-4812-a544-1dfd4a7fcb1b 10.70.36.0/23 |
+     +--------------------------------------+------------------+----------------------------------------------------+
+
+4) Check the list of OS flavours available and spawn a VM selecting the preferred flavour. The key generated previously should be added to enable login access to VMs. The net-id should be the id of private n/w 
+
+      [root@host~(keystone_admin)]# nova flavor-list
+      [root@host~(keystone_admin)]# nova boot --image centos --key admin_key --flavor m1.small --nic net-id=78eaafe5-9255-4ddc-9ddc-ff02271502a6 --poll centos-vm
+
+The VMs generated will not be accessible unless neutron security groups are updated to allow ssh. Multiple tenants will be allowed to be hosted on open stack. So it is important to segregate network between tenants. security group is a feature on neutron which provides restriction between tenants.
+
+5) Run through these two commands to find out the list of security-groups anf tenants. 
+
+	[root@host~(keystone_admin)]# neutron security-group-list
+	[root@host~(keystone_admin)]# keystone tenant-list
+
+6) Run through these two commands to find out security group and tenant mapping.
+
+	[root@host~(keystone_admin)]# neutron security-group-show 9b050cb7-e840-42d2-83cc-d91d9e955065
+	[root@host~(keystone_admin)]# neutron security-group-show b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
+	[root@host~(keystone_admin)]# neutron security-group-show dbb2901d-0f3d-432e-b751-707e23d36666 
+
+7) Run through these commands to find out on which tenant does the newly created VM 
+
+	[root@host~(keystone_admin)]# nova list
+	[root@host~(keystone_admin)]# nova show centos-vm
+
+8) Add rules to the security group to allow tcp and icmp access.
+
+	[root@host~(keystone_admin)]# neutron security-group-rule-create --protocol tcp --port-range-min 22 --port-range-max 22 --direction ingress b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
+	[root@host~(keystone_admin)]# neutron security-group-rule-create --protocol icmp --direction ingress b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
+	[root@host~(keystone_admin)]# neutron security-group-show b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
+
+
+Note: VMs generated can be accessed internally using the following commands. We access the VMs through the virtual router created.
+
+	[root@host~(keystone_admin)]# sudo ip netns
+	[root@host~(keystone_admin)]# sudo ip netns exec qrouter-98f16bc7-b43e-4389-9c92-a701a7cc8dac ping 10.0.0.4
+	[root@host~(keystone_admin)]# sudo ip netns exec qrouter-98f16bc7-b43e-4389-9c92-a701a7cc8dac ssh -i ~/.ssh/id_rsa centos@10.0.0.4
+
+#### 1.3.2 Associate floating IPs to VMs
+
+1) Generate a floating IP
+
+	[root@host~(keystone_admin)]# neutron floatingip-create public
+
+2) Get the list of floating IPs to see unmapped IPs and select the 'id' of floating-ip to be mapped
+
+	[root@host~(keystone_admin)]# neutron floatingip-list
+
+3) Get the private IP of VM and its corresponding port-id
+	
+	[root@host~(keystone_admin)]# nova show centos-vm
+	[root@host~(keystone_admin)]# neutron port-list
+
+4) Associate the id of floating-ip to port-id of the VM
+
+	[root@host~(keystone_admin)]# neutron floatingip-associate b50b1086-b506-424f-9c9e-9620365a58ba e803ff78-e06f-4ec1-8957-36dbf1e593a6
+
+5) Ping and ssh to the VM using floating IP
+	
+	[root@host~(keystone_admin)]# ping 10.70.36.85
+	[root@host~(keystone_admin)]# ssh centos@10.70.36.85
+
+
+
+
+
+
+#### 1.4 Configure Manila for glusterFS native driver
+
+1) Following modifications has to be made to /etc/manila/manila.conf
+
+     enabled_share_backends=gluster-gv0
+     enabled_share_protocols=GLUSTERFS
+
+     [gluster-gv0]
+     share_backend_name = gluster-gv0
+     share_driver = manila.share.drivers.glusterfs_native.GlusterfsNativeShareDriver
+     glusterfs_targets = root@10.70.37.133
+     glusterfs_volume_pattern = manila-share-volume-#{size}G-\d+$
+     driver_handles_share_servers=False
+
+
+ Manila driver configuration setting:
+ 
+  *  enabled_share_protocols has to be set to 'GLUSTERFS' (All caps, as this field is case sensitive)
+  * Define 'share driver' to use 'manila.share.drivers.glusterfs_native.GlusterfsNativeShareDriver'
+  *  'glusterfs_targets' has to be set to one of the gluster cluster's node IP
+  *  'glusterfs_volume_pattern' is used to filter GlusterFS volumes for share creation. The regex template can contain the #{size} parameter which matches a number (sequence of digits) and the value shall be intepreted as size of the volume in GB. Examples: manila-share-volume-\d+$, manila-share-volume-#{size}G-\d+$; with matching volume names, respectively: manila-share-volume-12, manila-share-volume-3G-13”. In latter example, the number that matches #{size}, that is, 3, is an indication that the size of volume is 3G.
+  *  'driver_handles_share_servers' has to be set to false as glusterFS native driver doesn't handle share servers
+
+2) Copy the private key of root to /vsar/lib/manila/.ssh/
+
+           cp /root/.ssh/id_rsa /var/lib/manila/.ssh/id_rsa
+
+3) Restart all manila services
+
+         systemctl restart openstack-manila-api
+         systemctl restart openstack-manila-share
+         systemctl restart openstack-manila-scheduler
+
+4) Check if all three manila services are running
+
+         systemctl status openstack-manila-api
+         systemctl status openstack-manila-share
+         systemctl status openstack-manila-scheduler
+
+
+#### 1.5 Setting up gluster shares using manila:
+
+Remember to configure gluster volumes with names that would match the regex pattern defined in manila.conf
+
+1) Define the type of manila volume that will be used.
+
+       [root@host~(keystone_admin)]#  manila type-create glusterfs_native false
+
+2) Define the backend name that the above created share type will use.
+
+      [root@host~(keystone_admin)]#  manila type-key glusterfs_native set share_backend_name='gluster-gv0'
+
+3) Verify if the manila type is created
+
+      [root@host~(keystone_admin)]#  manila type-list
+
+4) Verify if the backend name is defined to the type
+
+      [root@host~(keystone_admin)]#  manila extra-specs-list
+
+5) create a manila share
+
+        [root@host~(keystone_admin)]# manila create --share-type glusterfs_native --name native-share-00 glusterfs 10
+
+
+#### 1.6 Mount shares on Nova VM
+
+Prerequisites:
+  * Gluster client packages have to be installed on RHELOSP7 server and all the nova VMs that is going to mount the share.
+  * SSL configuration have to be done on nova VMs to mount manila glusterfs native shares. Please follow the Redhat Gluster Storage administration guide for 3.1 to configure SSL on nova VMs.
+
+1) Check the available manila shares
+
+       [root@host~(keystone_admin)]# manila list
+
+2) Check the authorized list of VMs that can access the share
+
+       [root@host~(keystone_admin)]# manila access-list native-share-00
+
+3) Provide 'cert' based access of manila shares to nova VMs. 
+
+       [root@host~(keystone_admin)]# manila access-allow native-share-00 cert os_centos7_02
+
+Note: The certificate name of the VM would be the common name that was used to generate private keys
+
+4) check if access is provided to the VM 
+
+       [root@host~(keystone_admin)]# manila access-list native-share-00
+
+5) Now mount the share from Nova VM
+
+       [centos@centos7~]$ mount -t glusterfs 10.70.37.133:/manila-share-volume-50G-01 /mnt/glustervolume-01
+
+#### 1.7 Supported Operations using native driver
+
+
+ * Create GlusterFS Share
+
+            [root@host~(keystone_admin)]# manila create --share-type glusterfs_native --name native-share-00 glusterfs 10
+
+ * Delete GlusterFS Share
+
+            [root@host~(keystone_admin)]# manila delete native-share-00
+
+ * Allow GlusterFS Share access (rw)
+
+            [root@host~(keystone_admin)]# manila access-allow native-share-00 cert os_centos7_02
+
+ * Deny GlusterFS Share access
+            
+            [root@host~(keystone_admin)]# manila access-deny native-share-00 os_centos7_02
+
+ * Create GlusterFS Snapshot
+
+            [root@host~(keystone_admin)]# manila snapshot-create native-share-00 --name manila-share-volume-100G-01-snapshot-01
+
+ * Delete GlusterFS Snapshot
+            
+            [root@host~(keystone_admin)]# manila snapshot-delete manila-share-volume-100G-01-snapshot-01
+
+#### 1.8 Known Issues:
+
+1) <b> Launchpad Bug# 1447692 ** glusterfs_native breaks multibackend </b>
+
+creating a multibackend setup so that one of the backends is glusterfs_native and if there is another backend B, restarting openstack-manila-share service will deterministically crash
+
+Patch for the above bug is available in current stable kilo release.
+
+2) <b>Launchpad Bug#1473044 gluster_native: 'manila snapshot delete' fails with gluster 3.7.x as backend. </b>
+
+With gluster version 3.7.x, The name of snapshot taken on gluster volume has time stamp appended to it. The glusterfs_native driver looks for snapshots with just the name and this mismatch prevents 'manila snapshot delete'.
+
+We are hoping that the patch for this bug will be merged in stable kilo release by end of this week.
+
+3) <b>Launchpad Bug#1473324 gluster_native: 'manila delete <share>' fails with gluster 3.7.x as backend </b>
+
+With gluster native driver, 'Manila delete share' on a gluster volume fails to delete the share and puts the share in 'error_deleting' state. This issue will be seen with gluster 3.7.
+
+We are hoping that the patch for this bug will be merged in stable kilo release by end of this week.
