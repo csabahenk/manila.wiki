@@ -1,4 +1,4 @@
-# Installing and Configuring Manila (with RHGS 3.1 as the storage backend) on RHEL OSP 7 using Packstack installer
+# Installing, Configure, Use Manila with RHGS backend in RHEL OSP 7
 
 Following are the steps required to install, configure, and use Manila with RHGS 3.1 as the storage backend for the Manila shares on a Packstack all-in-one deployment of OpenStack.
 
@@ -10,7 +10,7 @@ The installation process includes the following steps:
 
  2. Turn off NetworkManager.
 
- 3. Run PacksStack.
+ 3. Run PackStack.
 
 
 
@@ -94,22 +94,23 @@ This completes the installation of 'Kilo' version of OpenStack services includin
 
 ###  1.2 Configure Networking
 
-Network of the OpenStack host node needs to configured to allow the Nova VMs that it launches to be accessible to machines in an external network or the host network. Nova VMs are Manila clients and they should be acc
+Configure the networking of the OpenStack host to allow the Nova VMs, Manila clients, residing in the it to connect to the storage backends residing in an external network.
+
 Follow the steps in sections "Clear Packstack's Default Network configuration", "Map the NIC to the bridge", "Create the New OpenStack Network topology"  in this [link](https://access.redhat.com/articles/1146173) to configure networking. This is a fairly standard procedure to setup networking for an OpenStack deployment.The steps mentioned are for a physical machine, but should apply to a VM too. 
 
 Note: The steps in the link were verified on only a physical machine.
 
 ### 1.3 Configure Nova VM and assign floating IP
 
-Create a Nova VM that would serve as the Manila client. And assign a floating IP to the VM to make it accessible to the external or public network. 
+Create a Nova VM that would serve as the Manila client, and assign a floating IP to it. Assigning a floating IP to the VM is not a requirement but it makes it simpler for the OpenStack host to access the VM.
 
 #### 1.3.1 Configure Nova VM
 
-1) Login as 'admin' user and tenant. Check the list of images available. Packstack would have two installed two images , cirros and manila-service-images. The Operating Systems of the two images are light-weight. It might not be trivial to install additional software in them.
+1) Login as 'admin' user and tenant. Check the list of images available. Packstack would have installed two images , cirros and manila-service-images. The Operating Systems of the two images are light-weight. It might not be trivial to install additional software in them.
                                  
       [root@host~(keystone_admin)]#  glance image-list
   
-Instead use a CentOS image, download the image and make it available to glance as follow,
+Instead use a CentOS image, download the image and make it available to glance as follows,
    
       [root@host~(keystone_admin)]# wget cloud.centos.org/centos/7/images/CentOS-7-x86_64-GenericCloud-1503.qcow2
 
@@ -163,7 +164,8 @@ The VMs spawned will not be accessible unless neutron security groups are update
 	[root@host~(keystone_admin)]# sudo ip netns exec qrouter-98f16bc7-b43e-4389-9c92-a701a7cc8dac ping 10.0.0.4
 	[root@host~(keystone_admin)]# sudo ip netns exec qrouter-98f16bc7-b43e-4389-9c92-a701a7cc8dac ssh -i ~/.ssh/id_rsa centos@10.0.0.4
 
-#### 1.3.2 Associate floating IPs to VMs
+
+#### 1.3.2 Associate floating IPs to VM
 
 1) Generate a floating IP
 
@@ -180,15 +182,80 @@ The VMs spawned will not be accessible unless neutron security groups are update
 
 4) Associate the id of floating-ip to port-id of the VM.
 
-	[root@host~(keystone_admin)]# neutron floatingip-associate <floatingip_id> <port-id>
+        [root@host~(keystone_admin)]# neutron floatingip-associate <floatingip_id> <port-id>
 
 5) Ping and ssh to the VM using floating IP.
 	
 	[root@host~(keystone_admin)]# ping <floating ip>
 	[root@host~(keystone_admin)]# ssh centos@<floating ip>
 
+Manila specific configuration of the OpenStack host node, Manila client (Nova VM) and the storage backend follows now. To back Manila with RHGS storage backend, Manila can use one of the two GlusterFS based drivers, "glusterfs" (NFS) and "glusterfs_native". Of the two drivers, only the glusterfs_native driver that is showcased in this doc supports multi-tenancy.  
 
-#### 1.4 Configure Manila for glusterFS native driver
+gluster_native driver makes use of GlusterFS's support for TLS based network encryption to provide secure access between a Manila client and the storage backend. The storage backend, RHGS clusters serve GlusterFS volumes that are served as Manila shares. The Manila client can mount the shares, GlusteFS volumes, once it's authenticated and mutually authorized with the GlusterFS backend using TLS. This requires that the Manila clients and the backend clusters have a set of TLS identities. It's necessary that the clients and the backend clusterfs have a common certificate authority(CA) to sign certificates. The how-to for setting up these identities are documented in the [RHGS 3.1 admin guide](http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/chap-Network_Encryption.html). The necessary steps are summarized below.
+
+### 1.4 Setup a RHGS cluster to serve as the Manila backend
+
+#### 1.4.1  Setting up TLS identities on the RHGS backend
+
+Following files need to be created in each of the nodes of the Gluster cluster.
+
+Create a private key file /etc/ssl/glusterfs.key,
+       
+         # openssl genrsa -out /etc/ssl/glusterfs.key 2048
+
+Generate a signed certificate signed by a common CA. Start by creating a glusterfs.csr file with a common name, a TLS identity.
+
+         # openssl req -new -sha256 -key /etc/ssl/glusterfs.key -subj '/CN=<COMMONNAME>' -out glusterfs.csr
+
+Give this glusterfs.csr file to the CA that would return a signed certificate as a .pem. Save this .pem file as /etc/ssl/glusterfs.pem
+
+[ To test this for now, use the common CA setup in rhs-client20.lab.eng.blr.redhat.com with root/redhat as username/passwd to generate the .pem file
+
+    From the GlusterFS server node, 10.64.15.135, copy the .csr file to the CA.
+    # scp /etc/ssl/glusterfs.csr root@rhs-client20.lab.eng.blr.redhat.com:~/
+
+    Login to the CA,
+
+     # ssh root@rhs-client20.lab.eng.blr.redhat.com
+     # cd /etc/ssl
+
+    Generate the .pem file
+     # OPENSSL_CONF=ca.cnf openssl ca -batch -notext -in ~/glusterfs.csr -out glusterfs.pem
+     
+    Copy the glusterfs.pem file to the GlusterFS server node as /etc/ssl/glusterfs.pem and logout back to the GlusterFS server node.
+
+     # scp glusterfs.pem root@10.64.15.135:/etc/ssl/
+     # exit
+ 
+ ]
+
+ And the CA's certificate needs to be stored at /etc/ssl/glusterfs.ca
+
+[
+   Do this for now using the CA setup in in rhs-client20.lab.eng.blr.redhat.com,
+
+    scp root@rhs-client20.lab.eng.blr.redhat.com:/etc/ssl/mypersonalca/certs/ca.pem /etc/ssl/glusterfs.ca
+]
+
+
+
+#### Creating GlusterFS volumes that would serve as shares
+
+Create snapshottable GlusterFS volumes ,i.e., volumes made out of thin lv bricks. As mentioned here,
+http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/Formatting_and_Mounting_Bricks.html#idp22913040
+
+There's a Manila configuration option, glusterfs_volume_pattern, a regex pattern. GlusterFS volumes whose names matches this regex pattern are considered usable by Manila to be uses as shares. So create GlusterFS volumes with names matching the regex pattern.
+
+Before starting the volume, set the following option to include the common names of all the servers of gluster cluster.
+
+    # gluster vol set <vol name> auth.ssl-allow <comma seperated list of common names of the servers of the cluster>
+
+Now start the volumes of the gluster clusters.
+
+   # gluster vol start <vol name>
+
+
+#### 1.5 Configure Manila for GlusterFS native driver
 
 1) Following modifications has to be made to /etc/manila/manila.conf
 
