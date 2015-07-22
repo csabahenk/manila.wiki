@@ -6,11 +6,11 @@ Following are the steps required to install, configure, and use Manila with RHGS
 
 The installation process includes the following steps:
 
- 1. Ensure that you have enabled the correct software repositories using Red Hat Subscription Management.
+ 1. Enable the correct software repositories using Red Hat Subscription Management.
 
- 2. Ensure Network Manager is turned off.
+ 2. Turn off NetworkManager.
 
- 3. Run the Packstack deployment tool.
+ 3. Run PacksStack.
 
 
 
@@ -58,7 +58,7 @@ The installation process includes the following steps:
       #  yum update -y  
 
 
-#### 1.1.2 Disable Network Manager
+#### 1.1.2 Disable NetworkManager
 
 1) OpenStack networking currently does not work on systems that have the Network Manager (NetworkManager) service enabled. To disable Network Manager, run:
 
@@ -75,25 +75,26 @@ The installation process includes the following steps:
 
     #  yum install -y openstack-packstack
 
-2) Kilo release by default doesn't  have 'Manila' enabled. Answer key has to be modified before running  packstack installation.
+2) Generate answer.txt file.
 
     # packstack --gen-answer-file=answer.txt
 
-3) Look for 'CONFIG_MANILA_INSTALL'  and change it to 'y'. By default, this is set to 'n'. Save and exit.
+3) Modify the 'answer.txt' file to install and partially configure Manila. Look for 'CONFIG_MANILA_INSTALL' configuration option and change it to 'y'. Save and exit.
 
   >  # Specify 'y' to install OpenStack Shared File System (manila). ['y',
   >  # 'n']
   > CONFIG_MANILA_INSTALL=y
 
 
-4) Run the packstack installation with the custom generated answer file
+4) Run the packstack installation with the modified answer file
 
       # packstack --answer-file=answer.txt
 
-This completes the packstack installation for 'Kilo' release with Manila enabled.
+This completes the installation of 'Kilo' version of OpenStack services including Manila.
 
 ###  1.2 Configure Networking
 
+Network of the OpenStack host node needs to configured to allow the Nova VMs that it launches to be accessible to machines in an external network or the host network. Nova VMs are Manila clients and they should be acc
 Follow the steps in sections "Clear Packstack's Default Network configuration", "Map the NIC to the bridge", "Create the New OpenStack Network topology"  in this [link](https://access.redhat.com/articles/1146173) to configure networking. This is a fairly standard procedure to setup networking for an OpenStack deployment.The steps mentioned are for a physical machine, but should apply to a VM too. 
 
 Note: The steps in the link were verified on only a physical machine.
