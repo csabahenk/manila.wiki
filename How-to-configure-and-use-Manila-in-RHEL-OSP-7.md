@@ -19,10 +19,13 @@ Following are the steps required to install, configure, and use Manila with RHGS
    * #### 3.2 Associate VM with a floating IP
 
 ### 4. Configure RHGS 3.1 clusters to use as Manila backend
-    
-    * #### 4.1 Setup TLS identities on the Manila backend
 
-    * #### 4.2 Create Gluster Volumes for Manila to use
+    
+  * #### 4.1 Setup TLS identities on the Manila backend
+
+
+  * #### 4.2 Create Gluster Volumes for Manila to use
+
 
 
 ### 1. Install OpenStack
