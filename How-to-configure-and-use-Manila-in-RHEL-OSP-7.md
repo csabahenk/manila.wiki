@@ -26,7 +26,13 @@ Following are the steps required to install, configure, and use Manila with RHGS
 
   * #### 4.2 Create GlusterFS Volumes for Manila to use
 
+### 5. Configure Manila to use gluster_native driver
 
+### 6. Configure Nova VM to be Manila client
+
+### 7. Use Manila with gluster_native driver
+
+### 8. Known Issues
 
 ### 1. Install OpenStack
 
@@ -284,7 +290,7 @@ Now start the volumes.
    # gluster vol start <vol name>
 
 
-#### 5. Configure Manila for GlusterFS native driver
+
 
 1) Make these changes to /etc/manila/manila.conf
 
