@@ -15,11 +15,13 @@ Following are the steps required to install, configure, and use Manila with RHGS
 ### 3. Create Nova VM with floating IP
 
    * #### 3.1 Create Nova VM
+
    * #### 3.2 Associate VM with a floating IP
 
 ### 4. Configure RHGS 3.1 clusters to use as Manila backend
     
     * #### 4.1 Setup TLS identities on the Manila backend
+
     * #### 4.2 Create Gluster Volumes for Manila to use
 
 
@@ -216,7 +218,7 @@ Manila specific configuration of the OpenStack host node, Manila client (Nova VM
 
 gluster_native driver makes use of GlusterFS's support for TLS based network encryption to provide secure access between a Manila client and the storage backend. The storage backend, RHGS clusters serve GlusterFS volumes that are served as Manila shares. The Manila client can mount the shares, GlusteFS volumes, once it's authenticated and mutually authorized with the GlusterFS backend using TLS. This requires that the Manila clients and the backend clusters have a set of TLS identities. It's necessary that the clients and the backend clusterfs have a common certificate authority(CA) to sign certificates. The how-to for setting up these identities are documented in the [RHGS 3.1 admin guide](http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/chap-Network_Encryption.html). The necessary steps are summarized below.
 
-#### 4.1  Setting up TLS identities on the RHGS backend
+#### 4.1 Setup TLS identities on the Manila backend
 
 Following files need to be created in each of the nodes of the Gluster cluster to be able to
 
@@ -260,7 +262,7 @@ Give this glusterfs.csr file to the CA that would return a signed certificate as
 
 
 
-#### 4.2 Creating GlusterFS volumes that would serve as shares
+#### 4.2 Create Gluster Volumes for Manila to use
 
 Create snapshottable GlusterFS volumes ,i.e., volumes made out of thin lv bricks. As mentioned here,
 http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/Formatting_and_Mounting_Bricks.html#idp22913040
