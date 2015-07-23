@@ -375,7 +375,7 @@ Note: The certificate name of the VM would be the common name that was used to g
 
        [centos@centos7~]$ mount -t glusterfs <gluster-server-ip>:/<gluster-vol> <mntpoint>
 
-#### 1.7 Supported Operations using native driver
+### 8. Supported Operations using native driver
 
 
  * Create GlusterFS Share
@@ -402,7 +402,7 @@ Note: The certificate name of the VM would be the common name that was used to g
             
             [root@host~(keystone_admin)]# manila snapshot-delete manila-share-volume-100G-01-snapshot-01
 
-#### 1.8 Known Issues:
+### 9. Known Issues:
 
 1) <b> Launchpad Bug# 1447692 ** glusterfs_native breaks multibackend </b>
 
