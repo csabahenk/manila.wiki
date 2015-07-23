@@ -3,6 +3,22 @@
 Following are the steps required to install, configure, and use Manila with RHGS 3.1 as the storage backend for the Manila shares on a Packstack all-in-one deployment of OpenStack.
 
 ### 1.1 Install OpenStack
+    
+    #### 1.1.1 Enable OpenStack repositories
+    #### 1.1.2 Disable NetworkManager
+    #### 1.1.3 Install and Run Packstack to deploy OpenStack
+
+### 1.2 Configure Networking
+
+### 1.3 Create a Nova VM with floating ip
+
+     #### 1.3.1 Create Nova VM
+     #### 1.3.2 Associate VM with a floating IP
+
+### 1.4 Configure RHGS 3.1 clusters for Manila backend
+     #####
+
+### 1.1 Install OpenStack
 
 The installation process includes the following steps:
 
@@ -100,11 +116,11 @@ Follow the steps in sections "Clear Packstack's Default Network configuration", 
 
 Note: The steps in the link were verified on only a physical machine.
 
-### 1.3 Configure Nova VM and assign floating IP
+### 1.3 Create Nova VM with floating IP
 
 Create a Nova VM that would serve as the Manila client, and assign a floating IP to it. Assigning a floating IP to the VM is not a requirement but it makes it simpler for the OpenStack host to access the VM.
 
-#### 1.3.1 Configure Nova VM
+#### 1.3.1 Create Nova VM
 
 1) Login as 'admin' user and tenant. Check the list of images available. Packstack would have installed two images , cirros and manila-service-images. The Operating Systems of the two images are light-weight. It might not be trivial to install additional software in them.
                                  
@@ -165,7 +181,7 @@ The VMs spawned will not be accessible unless neutron security groups are update
 	[root@host~(keystone_admin)]# sudo ip netns exec qrouter-98f16bc7-b43e-4389-9c92-a701a7cc8dac ssh -i ~/.ssh/id_rsa centos@10.0.0.4
 
 
-#### 1.3.2 Associate floating IPs to VM
+#### 1.3.2 Associate VM with a floating IP
 
 1) Generate a floating IP
 
@@ -188,6 +204,7 @@ The VMs spawned will not be accessible unless neutron security groups are update
 	
 	[root@host~(keystone_admin)]# ping <floating ip>
 	[root@host~(keystone_admin)]# ssh centos@<floating ip>
+
 
 Manila specific configuration of the OpenStack host node, Manila client (Nova VM) and the storage backend follows now. To back Manila with RHGS storage backend, Manila can use one of the two GlusterFS based drivers, "glusterfs" (NFS) and "glusterfs_native". Of the two drivers, only the glusterfs_native driver that is showcased in this doc supports multi-tenancy.  
 
