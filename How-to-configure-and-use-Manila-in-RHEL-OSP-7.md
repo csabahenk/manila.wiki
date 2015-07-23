@@ -2,24 +2,28 @@
 
 Following are the steps required to install, configure, and use Manila with RHGS 3.1 as the storage backend for the Manila shares on a Packstack all-in-one deployment of OpenStack.
 
-### 1.1 Install OpenStack
+### 1. Install OpenStack
 
-   * #### 1.1.1 Enable OpenStack repositories
+   * #### 1.1 Enable OpenStack repositories
 
-   * #### 1.1.2 Disable NetworkManager
+   * #### 1.2 Disable NetworkManager
 
-   * #### 1.1.3 Install and Run Packstack to deploy OpenStack
+   * #### 1.3 Install and Run Packstack to deploy OpenStack
 
-### 1.2 Configure Networking
+### 2. Configure OpenStack Networking
 
-### 1.3 Create a Nova VM with floating ip
-   #### 1.3.1 Create Nova VM
-   #### 1.3.2 Associate VM with a floating IP
+### 3. Create Nova VM with floating IP
 
-### 1.4 Configure RHGS 3.1 clusters for Manila backend
-     #####
+   * ####  3.1 Create Nova VM
+   * ####  3.2 Associate VM with a floating IP
 
-### 1.1 Install OpenStack
+### 4. Configure RHGS 3.1 clusters to use as Manila backend
+    
+    * #### 4.1 Setup TLS identities on the Manila backend
+    * #### 4.2 Create Gluster Volumes for Manila to use
+
+
+### 1. Install OpenStack
 
 The installation process includes the following steps:
 
@@ -31,7 +35,7 @@ The installation process includes the following steps:
 
 
 
-#### 1.1.1 Enable OpenStack repositories
+#### 1.1 Enable OpenStack repositories
 
 1) If you have not done so already, register for Red Hat Subscription  Management (requires your subscription user name and password):
 
@@ -75,7 +79,7 @@ The installation process includes the following steps:
       #  yum update -y  
 
 
-#### 1.1.2 Disable NetworkManager
+#### 1.2 Disable NetworkManager
 
 1) OpenStack networking currently does not work on systems that have the Network Manager (NetworkManager) service enabled. To disable Network Manager, run:
 
@@ -86,7 +90,7 @@ The installation process includes the following steps:
     #  reboot  
 
 
-#### 1.1.3. Install and Run Packstack to deploy OpenStack
+#### 1.3 Install and Run Packstack to deploy OpenStack
 
 1) Install the Packstack package:
 
@@ -109,7 +113,7 @@ The installation process includes the following steps:
 
 This completes the installation of 'Kilo' version of OpenStack services including Manila.
 
-###  1.2 Configure Networking
+###  2. Configure Networking
 
 Configure the networking of the OpenStack host to allow the Nova VMs, Manila clients, residing in the it to connect to the storage backends residing in an external network.
 
@@ -117,11 +121,11 @@ Follow the steps in sections "Clear Packstack's Default Network configuration", 
 
 Note: The steps in the link were verified on only a physical machine.
 
-### 1.3 Create Nova VM with floating IP
+### 3 Create Nova VM with floating IP
 
 Create a Nova VM that would serve as the Manila client, and assign a floating IP to it. Assigning a floating IP to the VM is not a requirement but it makes it simpler for the OpenStack host to access the VM.
 
-#### 1.3.1 Create Nova VM
+#### 3.1 Create Nova VM
 
 1) Login as 'admin' user and tenant. Check the list of images available. Packstack would have installed two images , cirros and manila-service-images. The Operating Systems of the two images are light-weight. It might not be trivial to install additional software in them.
                                  
@@ -182,7 +186,7 @@ The VMs spawned will not be accessible unless neutron security groups are update
 	[root@host~(keystone_admin)]# sudo ip netns exec qrouter-98f16bc7-b43e-4389-9c92-a701a7cc8dac ssh -i ~/.ssh/id_rsa centos@10.0.0.4
 
 
-#### 1.3.2 Associate VM with a floating IP
+#### 3.2 Associate VM with a floating IP
 
 1) Generate a floating IP
 
@@ -206,16 +210,15 @@ The VMs spawned will not be accessible unless neutron security groups are update
 	[root@host~(keystone_admin)]# ping <floating ip>
 	[root@host~(keystone_admin)]# ssh centos@<floating ip>
 
+### 4 Configure RHGS 3.1 clusters to use as Manila backend
 
 Manila specific configuration of the OpenStack host node, Manila client (Nova VM) and the storage backend follows now. To back Manila with RHGS storage backend, Manila can use one of the two GlusterFS based drivers, "glusterfs" (NFS) and "glusterfs_native". Of the two drivers, only the glusterfs_native driver that is showcased in this doc supports multi-tenancy.  
 
 gluster_native driver makes use of GlusterFS's support for TLS based network encryption to provide secure access between a Manila client and the storage backend. The storage backend, RHGS clusters serve GlusterFS volumes that are served as Manila shares. The Manila client can mount the shares, GlusteFS volumes, once it's authenticated and mutually authorized with the GlusterFS backend using TLS. This requires that the Manila clients and the backend clusters have a set of TLS identities. It's necessary that the clients and the backend clusterfs have a common certificate authority(CA) to sign certificates. The how-to for setting up these identities are documented in the [RHGS 3.1 admin guide](http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/chap-Network_Encryption.html). The necessary steps are summarized below.
 
-### 1.4 Setup a RHGS cluster to serve as the Manila backend
+#### 4.1  Setting up TLS identities on the RHGS backend
 
-#### 1.4.1  Setting up TLS identities on the RHGS backend
-
-Following files need to be created in each of the nodes of the Gluster cluster.
+Following files need to be created in each of the nodes of the Gluster cluster to be able to
 
 Create a private key file /etc/ssl/glusterfs.key,
        
@@ -257,7 +260,7 @@ Give this glusterfs.csr file to the CA that would return a signed certificate as
 
 
 
-#### Creating GlusterFS volumes that would serve as shares
+#### 4.2 Creating GlusterFS volumes that would serve as shares
 
 Create snapshottable GlusterFS volumes ,i.e., volumes made out of thin lv bricks. As mentioned here,
 http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/Formatting_and_Mounting_Bricks.html#idp22913040
