@@ -3,9 +3,12 @@
 Following are the steps required to install, configure, and use Manila with RHGS 3.1 as the storage backend for the Manila shares on a Packstack all-in-one deployment of OpenStack.
 
 ### 1.1 Install OpenStack
-  #### 1.1.1 Enable OpenStack repositories
-  #### 1.1.2 Disable NetworkManager
-  #### 1.1.3 Install and Run Packstack to deploy OpenStack
+
+   * #### 1.1.1 Enable OpenStack repositories
+
+   * #### 1.1.2 Disable NetworkManager
+
+   * #### 1.1.3 Install and Run Packstack to deploy OpenStack
 
 ### 1.2 Configure Networking
 
