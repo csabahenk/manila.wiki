@@ -3,17 +3,15 @@
 Following are the steps required to install, configure, and use Manila with RHGS 3.1 as the storage backend for the Manila shares on a Packstack all-in-one deployment of OpenStack.
 
 ### 1.1 Install OpenStack
-    
-    #### 1.1.1 Enable OpenStack repositories
-    #### 1.1.2 Disable NetworkManager
-    #### 1.1.3 Install and Run Packstack to deploy OpenStack
+  #### 1.1.1 Enable OpenStack repositories
+  #### 1.1.2 Disable NetworkManager
+  #### 1.1.3 Install and Run Packstack to deploy OpenStack
 
 ### 1.2 Configure Networking
 
 ### 1.3 Create a Nova VM with floating ip
-
-     #### 1.3.1 Create Nova VM
-     #### 1.3.2 Associate VM with a floating IP
+   #### 1.3.1 Create Nova VM
+   #### 1.3.2 Associate VM with a floating IP
 
 ### 1.4 Configure RHGS 3.1 clusters for Manila backend
      #####
