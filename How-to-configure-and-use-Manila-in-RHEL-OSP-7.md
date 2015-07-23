@@ -14,8 +14,8 @@ Following are the steps required to install, configure, and use Manila with RHGS
 
 ### 3. Create Nova VM with floating IP
 
-   * ####  3.1 Create Nova VM
-   * ####  3.2 Associate VM with a floating IP
+   * #### 3.1 Create Nova VM
+   * #### 3.2 Associate VM with a floating IP
 
 ### 4. Configure RHGS 3.1 clusters to use as Manila backend
     
@@ -113,7 +113,7 @@ The installation process includes the following steps:
 
 This completes the installation of 'Kilo' version of OpenStack services including Manila.
 
-###  2. Configure Networking
+### 2. Configure Networking
 
 Configure the networking of the OpenStack host to allow the Nova VMs, Manila clients, residing in the it to connect to the storage backends residing in an external network.
 
@@ -121,7 +121,7 @@ Follow the steps in sections "Clear Packstack's Default Network configuration", 
 
 Note: The steps in the link were verified on only a physical machine.
 
-### 3 Create Nova VM with floating IP
+### 3. Create Nova VM with floating IP
 
 Create a Nova VM that would serve as the Manila client, and assign a floating IP to it. Assigning a floating IP to the VM is not a requirement but it makes it simpler for the OpenStack host to access the VM.
 
@@ -210,7 +210,7 @@ The VMs spawned will not be accessible unless neutron security groups are update
 	[root@host~(keystone_admin)]# ping <floating ip>
 	[root@host~(keystone_admin)]# ssh centos@<floating ip>
 
-### 4 Configure RHGS 3.1 clusters to use as Manila backend
+### 4. Configure RHGS 3.1 clusters to use as Manila backend
 
 Manila specific configuration of the OpenStack host node, Manila client (Nova VM) and the storage backend follows now. To back Manila with RHGS storage backend, Manila can use one of the two GlusterFS based drivers, "glusterfs" (NFS) and "glusterfs_native". Of the two drivers, only the glusterfs_native driver that is showcased in this doc supports multi-tenancy.  
 
@@ -276,7 +276,7 @@ Now start the volumes of the gluster clusters.
    # gluster vol start <vol name>
 
 
-#### 1.5 Configure Manila for GlusterFS native driver
+#### 5. Configure Manila for GlusterFS native driver
 
 1) Following modifications has to be made to /etc/manila/manila.conf
 
@@ -316,7 +316,7 @@ Now start the volumes of the gluster clusters.
          systemctl status openstack-manila-scheduler
 
 
-#### 1.5 Creating shares using Manila:
+#### 6. Creating shares using Manila:
 
 Remember to configure gluster volumes made of thin logical volume bricks with names that would match the regex pattern defined in manila.conf
 
@@ -341,7 +341,7 @@ Remember to configure gluster volumes made of thin logical volume bricks with na
         [root@host~(keystone_admin)]# manila create --share-type glusterfs_native --name native-share-00 glusterfs <size>
 
 
-#### 1.6 Mount shares on Nova VM
+#### 7. Mount shares on Nova VM
 
 Prerequisites:
   * Gluster client packages have to be installed on RHELOSP7 server and all the nova VMs that is going to mount the share.
