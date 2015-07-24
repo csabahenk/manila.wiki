@@ -1,4 +1,4 @@
-# Installing, Configure, Use Manila with RHGS backend in RHEL OSP 7
+# Install, Configure, Use Manila with RHGS backend in RHEL OSP 7
 
 Following are the steps required to install, configure, and use Manila with RHGS 3.1 as the storage backend for the Manila shares on a Packstack all-in-one deployment of OpenStack.
 
