@@ -1,6 +1,6 @@
 # Install, Configure, Use Manila with RHGS backend in RHEL OSP 7
 
-Following are the steps required to install, configure, and use Manila with RHGS 3.1 as the storage backend for the Manila shares on a Packstack all-in-one deployment of OpenStack.
+Following are the steps required to install, configure, and use Manila with RHGS 3.1 as the storage backend for the Manila shares. The OpenStack setup is an all-in-one Packstack deployment.
 
 ### 1. Install OpenStack
 
@@ -230,7 +230,7 @@ Manila specific configuration of the OpenStack host node, Manila client (Nova VM
 "gluster_native" driver makes use of GlusterFS's support for TLS based network encryption to provide secure access between a Manila client and the storage backend. The storage backend, RHGS clusters serve GlusterFS volumes as Manila shares. The Manila client can mount the share once the client is authenticated and authorized by the GlusterFS backend using TLS. This requires that the Manila clients and the backend clusters have a set of TLS identities. The clients and the backend clusterfs need to have a common certificate authority(CA) to sign their certificates. The how-to for setting up these identities are documented in the [RHGS 3.1 admin guide](http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/chap-Network_Encryption.html). The necessary steps are summarized below.
 
 
-#### 4.1 Setup TLS identities on the Manila backend
+#### 4.1 Setup TLS related files and identities on the Manila backend
 
 Following files need to be created in each of the nodes of the Gluster cluster to be able to
 
@@ -278,7 +278,7 @@ Give this glusterfs.csr file to the CA that would return a signed certificate as
 
 For the "gluster_native" driver, a GlusterFS volume is a Manila share. GlusterFS volumes are created by the storage admin. And when Manila is asked to create a share, the driver picks a volume from among many in different Gluster clusters and serves it as a share. If Manila runs out of GlusterFS volumes to use as shares, then the storage admin needs to create more GlusterFS volumes in the storage backend.
 
-In the storage cluster, create snapshottable GlusterFS volumes, i.e., volumes made of thin lv bricks. As mentioned here,
+In the storage cluster, create snapshotable GlusterFS volumes, i.e., volumes made of thin lv bricks. As mentioned here,
 http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/Formatting_and_Mounting_Bricks.html#idp22913040
 
 There's a Manila configuration option, glusterfs_volume_pattern, a regex pattern. GlusterFS volumes whose names matches this regex pattern are considered usable by Manila to be used as shares. So create GlusterFS volumes with names matching the regex pattern.
@@ -295,7 +295,7 @@ Now start the volumes.
 
 ### 5. Configure Manila to use gluster_native driver
 
-1) Make these changes to /etc/manila/manila.conf
+Make these changes to /etc/manila/manila.conf
 
      enabled_share_backends=glusternative1
      enabled_share_protocols=GLUSTERFS
@@ -315,17 +315,22 @@ The above configuration setting sets the
   * the 'glusterfs_volume_pattern' to a regex pattern that filters GlusterFS volumes for share creation. The regex template can contain the #{size} parameter which matches a number (sequence of digits) and the value shall be intepreted as size of the volume in GB. Examples: manila-share-volume-\d+$, manila-share-volume-#{size}G-\d+$; with matching volume names, respectively: manila-share-volume-12, manila-share-volume-3G-13”. In latter example, the number that matches #{size}, that is, 3, is an indication that the size of volume is 3G.
   *  'driver_handles_share_servers' options to false. The glusterfs_native driver does not bother about share servers.
 
-2) Copy the private key of root to /var/lib/manila/.ssh/
+Install GlusterFS client packages in the Manila host if not already installed.
+
+          yum -y install glusterfs glusterfs-fuse
+
+Copy the private key of root to /var/lib/manila/.ssh/
 
            cp /root/.ssh/id_rsa /var/lib/manila/.ssh/id_rsa
 
-3) Restart all manila services
+
+Restart all manila services
 
          systemctl restart openstack-manila-api
          systemctl restart openstack-manila-share
          systemctl restart openstack-manila-scheduler
 
-4) Check if all three manila services are running
+Check whether the  three manila services are running
 
          systemctl status openstack-manila-api
          systemctl status openstack-manila-share
@@ -333,6 +338,10 @@ The above configuration setting sets the
 
 ### 6. Configure Nova VM to be Manila client
 
+  Install GlusterFS client packages in the Nova VM
+
+  Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, in Manila host following the steps mentioned in section 4.1. And copy those files into the /etc/ssl folder of the Nova VM.
+ 
 
 ### 7. Use Manila with gluster_native driver
 
@@ -354,57 +363,44 @@ Remember to configure gluster volumes made of thin logical volume bricks with na
 
       [root@host~(keystone_admin)]#  manila extra-specs-list
 
-5) create a manila share
+5) ##### create a manila share
 
         [root@host~(keystone_admin)]# manila create --share-type glusterfs_native --name native-share-00 glusterfs <size>
 
 
-Prerequisites:
-  * Gluster client packages have to be installed on RHELOSP7 server and all the nova VMs that is going to mount the share.
-  * SSL configuration have to be done on nova VMs to mount manila glusterfs native shares. Please follow the [Redhat Gluster Storage administration guide for 3.1](http://jenkinscat.gsslab.pnq.redhat.com:8080/job/doc-Red_Hat_Gluster_Storage-3.1-Administration_Guide%20%28html-single%29/lastStableBuild/artifact/tmp/en-US/html-single/index.html#chap-Network_Encryption)to configure SSL on nova VMs.
 
-1) Check the available manila share
+7) Check the available manila share
 
        [root@host~(keystone_admin)]# manila list
 
 
 
-2) Provide 'cert' based access of manila shares to nova VM. 
+8) ##### Provide 'cert' based access of manila shares to nova VM. 
 
        [root@host~(keystone_admin)]# manila access-allow <manila-share-id> cert <common name of the VM>
 
 Note: The certificate name of the VM would be the common name that was used to generate private keys
 
-3) check if access is provided to the VM 
+9) check if access is provided to the VM 
 
        [root@host~(keystone_admin)]# manila access-list <share-id>
 
-4) Now mount the share from Nova VM
+10) Now mount the share from Nova VM
 
        [centos@centos7~]$ mount -t glusterfs <gluster-server-ip>:/<gluster-vol> <mntpoint>
 
-### 8. Supported Operations using native driver
+Other supported Manila share options:
 
-
- * Create GlusterFS Share
-
-            [root@host~(keystone_admin)]# manila create --share-type glusterfs_native --name native-share-00 glusterfs 10
 
  * Delete GlusterFS Share
 
             [root@host~(keystone_admin)]# manila delete <share-id>
 
- * Allow GlusterFS Share access (rw)
-
-            [root@host~(keystone_admin)]# manila access-allow 88637175-60c9-4f91-96b8-e7227d41fada cert os_centos7_02
 
  * Deny GlusterFS Share access
             
             [root@host~(keystone_admin)]# manila access-deny 88637175-60c9-4f91-96b8-e7227d41fada os_centos7_02
 
- * Create GlusterFS Snapshot
-
-            [root@host~(keystone_admin)]# manila snapshot-create 88637175-60c9-4f91-96b8-e7227d41fada --name manila-share-volume-100G-01-snapshot-01
 
  * Delete GlusterFS Snapshot
             
