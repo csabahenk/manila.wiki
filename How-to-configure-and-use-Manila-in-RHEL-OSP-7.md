@@ -293,6 +293,7 @@ Now start the volumes.
 
 
 
+### 5. Configure Manila to use gluster_native driver
 
 1) Make these changes to /etc/manila/manila.conf
 
@@ -330,8 +331,10 @@ The above configuration setting sets the
          systemctl status openstack-manila-share
          systemctl status openstack-manila-scheduler
 
+### 6. Configure Nova VM to be Manila client
 
-#### 6. Creating shares using Manila:
+
+### 7. Use Manila with gluster_native driver
 
 Remember to configure gluster volumes made of thin logical volume bricks with names that would match the regex pattern defined in manila.conf
 
@@ -355,8 +358,6 @@ Remember to configure gluster volumes made of thin logical volume bricks with na
 
         [root@host~(keystone_admin)]# manila create --share-type glusterfs_native --name native-share-00 glusterfs <size>
 
-
-#### 7. Mount shares on Nova VM
 
 Prerequisites:
   * Gluster client packages have to be installed on RHELOSP7 server and all the nova VMs that is going to mount the share.
@@ -409,7 +410,7 @@ Note: The certificate name of the VM would be the common name that was used to g
             
             [root@host~(keystone_admin)]# manila snapshot-delete manila-share-volume-100G-01-snapshot-01
 
-### 9. Known Issues:
+### 8. Known Issues:
 
 1) <b> Launchpad Bug# 1447692 ** glusterfs_native breaks multibackend </b>
 
