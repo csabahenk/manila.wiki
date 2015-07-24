@@ -34,6 +34,8 @@ Following are the steps required to install, configure, and use Manila with RHGS
 
 ### 8. Known Issues
 
+----------------------------------------------------------------------------------------------------------------
+
 ### 1. Install OpenStack
 
 The installation process includes the following steps:
