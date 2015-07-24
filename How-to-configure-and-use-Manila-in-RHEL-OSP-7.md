@@ -244,33 +244,34 @@ Generate a signed certificate signed by a common CA. Start by creating a gluster
 
 Give this glusterfs.csr file to the CA that would return a signed certificate as a .pem. Save this .pem file as /etc/ssl/glusterfs.pem
 
-[ To test this for now, use the common CA setup in rhs-client20.lab.eng.blr.redhat.com with root/redhat as username/passwd to generate the .pem file
+_To test this for now, use the common CA setup in rhs-client20.lab.eng.blr.redhat.com with root/redhat as username/passwd to generate the .pem file_
 
-    From the GlusterFS server node, 10.64.15.135, copy the .csr file to the CA.
+_From the GlusterFS server node, 10.64.15.135, copy the .csr file to the CA._
+
     # scp /etc/ssl/glusterfs.csr root@rhs-client20.lab.eng.blr.redhat.com:~/
 
-    Login to the CA,
+_Login to the CA_
 
      # ssh root@rhs-client20.lab.eng.blr.redhat.com
      # cd /etc/ssl
 
-    Generate the .pem file
+_Generate the .pem file_
+
      # OPENSSL_CONF=ca.cnf openssl ca -batch -notext -in ~/glusterfs.csr -out glusterfs.pem
      
-    Copy the glusterfs.pem file to the GlusterFS server node as /etc/ssl/glusterfs.pem and logout back to the GlusterFS server node.
+_Copy the glusterfs.pem file to the GlusterFS server node as /etc/ssl/glusterfs.pem and logout back to the GlusterFS server node._
 
      # scp glusterfs.pem root@10.64.15.135:/etc/ssl/
      # exit
  
- ]
 
  And store the CA's certificate as /etc/ssl/glusterfs.ca
 
-[
-   Do this for now using the CA setup in in rhs-client20.lab.eng.blr.redhat.com,
+
+_Do this for now using the CA setup in in rhs-client20.lab.eng.blr.redhat.com_
 
     scp root@rhs-client20.lab.eng.blr.redhat.com:/etc/ssl/mypersonalca/certs/ca.pem /etc/ssl/glusterfs.ca
-]
+
 
 
 
