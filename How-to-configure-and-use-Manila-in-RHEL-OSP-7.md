@@ -140,7 +140,7 @@ Create a Nova VM that would serve as the Manila client, and assign a floating IP
 
 #### 3.1 Create Nova VM
 
-1) Login as 'admin' user and tenant. Check the list of images available. Packstack would have installed two images , cirros and manila-service-images. The Operating Systems of the two images are light-weight. It might not be trivial to install additional software in them.
+Login as 'admin' user and tenant. Check the list of images available. Packstack would have installed two images , cirros and manila-service-images. The Operating Systems of the two images are light-weight. It might not be trivial to install additional software in them.
                                  
       [root@host~(keystone_admin)]#  glance image-list
   
@@ -152,11 +152,11 @@ Instead use a CentOS image, download the image and make it available to glance a
     
       [root@host~(keystone_admin)]# glance image-list
 
-2) Create a key to be injected into the nova VM for access. 
+Create a key to be injected into the nova VM for access. 
 	
       [root@host~(keystone_admin)]# nova keypair-add --pub_key ~/.ssh/id_rsa.pub admin_key
 
-3) Get the list of networks,
+Get the list of networks.
 
       [root@host~(keystone_admin)]# neutron net-list
      +--------------------------------------+------------------+----------------------------------------------------+
@@ -166,7 +166,7 @@ Instead use a CentOS image, download the image and make it available to glance a
      | 9e3cae30-e292-4f62-89f9-8e8090b1edf8 | external_network | 490b535e-ca74-4812-a544-1dfd4a7fcb1b 10.70.36.0/23 |
      +--------------------------------------+------------------+----------------------------------------------------+
 
-4) Check the list of OS flavours available and spawn a VM selecting the appropriate flavor. For the "centos" image, the flavor 'small' needs to be used. And the key generated previously should be added to enable login access to VMs. The net-id should be the id of private network, private_vmsubnet. 
+Check the list of OS flavours available and spawn a VM selecting the appropriate flavor. For the "centos" image, the flavor 'small' needs to be used. And the key generated previously should be added to enable login access to VMs. The net-id should be the id of private network, private_vmsubnet. 
 
       [root@host~(keystone_admin)]# nova flavor-list
       [root@host~(keystone_admin)]# nova boot --image centos --key admin_key --flavor m1.small --nic net-id=78eaafe5-9255-4ddc-9ddc-ff02271502a6 --poll centos-vm
@@ -176,15 +176,15 @@ Instead use a CentOS image, download the image and make it available to glance a
 
 The VMs spawned will not be accessible unless neutron security groups are updated to allow ssh. 
 
-5) Figure out the security group belonging to the tenant. To do that begin by finding the id of the current tenant, admin.
+Figure out the security group belonging to the tenant. To do that begin by finding the id of the current tenant, admin.
 	
 	[root@host~(keystone_admin)]# keystone tenant-list
   
- List the security groups, and see the details of each of the security-groups to figure out the one that belongs to tenant 'admin'.
+List the security groups, and see the details of each of the security-groups to figure out the one that belongs to tenant 'admin'.
         [root@host~(keystone_admin)]# neutron security-group-list
 	[root@host~(keystone_admin)]# neutron security-group-show <security-group-id>
 	
-6) Add rules to the security group to allow ssh and ping to the VM.
+Add rules to the security group to allow ssh and ping to the VM.
 
 	[root@host~(keystone_admin)]# neutron security-group-rule-create --protocol tcp --port-range-min 22 --port-range-max 22 --direction ingress b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
 	[root@host~(keystone_admin)]# neutron security-group-rule-create --protocol icmp --direction ingress b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
@@ -192,7 +192,7 @@ The VMs spawned will not be accessible unless neutron security groups are update
 	[root@host~(keystone_admin)]# neutron security-group-show b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
 
 
-7) Access the spawned VM by executing commands in the network namespace prefixed with 'qrouter',
+Access the spawned VM by executing commands in the network namespace prefixed with 'qrouter',
 
 	[root@host~(keystone_admin)]# sudo ip netns
 	[root@host~(keystone_admin)]# sudo ip netns exec qrouter-98f16bc7-b43e-4389-9c92-a701a7cc8dac ping 10.0.0.4
@@ -225,14 +225,16 @@ The VMs spawned will not be accessible unless neutron security groups are update
 
 ### 4. Configure RHGS 3.1 clusters to use as Manila backend
 
-Manila specific configuration of the OpenStack host node, Manila client (Nova VM) and the storage backend follows now. To back Manila with RHGS storage backend, Manila can use one of the two GlusterFS based drivers, "glusterfs" (NFS) and "glusterfs_native". Of the two drivers, only the glusterfs_native driver that is showcased in this doc supports multi-tenancy.  
+Manila specific configuration of the OpenStack host node, Manila client (Nova VM) and the storage backend follows now. To back Manila with RHGS storage backend, Manila can use one of the two GlusterFS based drivers, "glusterfs" (NFS) and "glusterfs_native". Of the two drivers only the "glusterfs_native" driver that is showcased in this doc supports multi-tenancy.  
 
-"gluster_native" driver makes use of GlusterFS's support for TLS based network encryption to provide secure access between a Manila client and the storage backend. The storage backend, RHGS clusters serve GlusterFS volumes as Manila shares. The Manila client can mount the share once the client is authenticated and authorized by the GlusterFS backend using TLS. This requires that the Manila clients and the backend clusters have a set of TLS identities. The clients and the backend clusterfs need to have a common certificate authority(CA) to sign their certificates. The how-to for setting up these identities are documented in the [RHGS 3.1 admin guide](http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/chap-Network_Encryption.html). The necessary steps are summarized below.
+With "glusterfs_native" as  the share driver, Manila clients access the storage backend, GLusterFS clusters, by mounting shares, GlusterFS volumes, using GlusterFS's native FUSE based protocol. The driver uses GLusterFS's support for TLS based authentication and network encryption to provide secure, encrypted access between the client and the storage backend. Once the Manila client is authenticated using certificates, and authorized by the backend, it can mount a Manila share and have encrypted access to the storage backend. 
+
+The storage backend, GlusterFS clusters, and the Manila clients, Nova VMs, need to have TLS related information as mentioned in [RHGS 3.1 admin guide](http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/chap-Network_Encryption.html) to use gluster_native driver. The necessary steps are summarized below.
 
 
 #### 4.1 Setup TLS related files and identities on the Manila backend
 
-Following files need to be created in each of the nodes of the Gluster cluster to be able to
+Following files need to be created in each of the nodes of the Gluster cluster to be able to enable TLS authentication.
 
 Create a private key file /etc/ssl/glusterfs.key,
        
@@ -242,7 +244,7 @@ Generate a signed certificate signed by a common CA. Start by creating a gluster
 
          # openssl req -new -sha256 -key /etc/ssl/glusterfs.key -subj '/CN=<COMMONNAME>' -out glusterfs.csr
 
-Give this glusterfs.csr file to the CA that would return a signed certificate as a .pem. Save this .pem file as /etc/ssl/glusterfs.pem
+Give this glusterfs.csr file to the CA that would return a signed certificate, a .pem file. Save this .pem file as /etc/ssl/glusterfs.pem
 
 _To test this for now, use the common CA setup in rhs-client20.lab.eng.blr.redhat.com with root/redhat as username/passwd to generate the .pem file_
 
@@ -273,13 +275,11 @@ _Do this for now using the CA setup in in rhs-client20.lab.eng.blr.redhat.com_
     scp root@rhs-client20.lab.eng.blr.redhat.com:/etc/ssl/mypersonalca/certs/ca.pem /etc/ssl/glusterfs.ca
 
 
-
-
 #### 4.2 Create GlusterFS Volumes for Manila to use
 
 For the "gluster_native" driver, a GlusterFS volume is a Manila share. GlusterFS volumes are created by the storage admin. And when Manila is asked to create a share, the driver picks a volume from among many in different Gluster clusters and serves it as a share. If Manila runs out of GlusterFS volumes to use as shares, then the storage admin needs to create more GlusterFS volumes in the storage backend.
 
-In the storage cluster, create snapshotable GlusterFS volumes, i.e., volumes made of thin lv bricks. As mentioned here,
+In the storage cluster, create snapshottable GlusterFS volumes, i.e., volumes made of thin lv bricks. As mentioned here,
 http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/Formatting_and_Mounting_Bricks.html#idp22913040
 
 There's a Manila configuration option, glusterfs_volume_pattern, a regex pattern. GlusterFS volumes whose names matches this regex pattern are considered usable by Manila to be used as shares. So create GlusterFS volumes with names matching the regex pattern.
@@ -304,11 +304,11 @@ Make these changes to /etc/manila/manila.conf
      [glusternative1]
      share_backend_name = GLUSTERNATIVE
      share_driver = manila.share.drivers.glusterfs_native.GlusterfsNativeShareDriver
-     glusterfs_server = root@<ip of the remote gluster node>
+     glusterfs_servers = root@<ip of the remote gluster node>
      glusterfs_volume_pattern = manila-share-volume-#{size}G-\d+$
      driver_handles_share_servers=False
 
-The above configuration setting sets the 
+The above configuration setting sets,
 
   * share protocol to be native GlusterFS protocol. It's the only protocol supported by glusterfs_native driver
   * share driver to be 'manila.share.drivers.glusterfs_native.GlusterfsNativeShareDriver'
