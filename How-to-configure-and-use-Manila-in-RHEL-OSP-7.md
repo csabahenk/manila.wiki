@@ -23,7 +23,6 @@ Following are the steps required to install, configure, and use Manila with RHGS
     
   * #### 4.1 Setup TLS identities on the Manila backend
 
-
   * #### 4.2 Create GlusterFS Volumes for Manila to use
 
 ### 5. Configure Manila to use gluster_native driver
@@ -201,46 +200,45 @@ Access the spawned VM by executing commands in the network namespace prefixed wi
 
 #### 3.2 Associate VM with a floating IP
 
-1) Generate a floating IP
+Generate a floating IP
 
 	[root@host~(keystone_admin)]# neutron floatingip-create <name or ID of floating-ip pool>
 
-2) Get the list of floating IPs to see unmapped IPs and select the 'id' of floating-ip to be mapped
+Get the list of floating IPs to see unmapped IPs and select the 'id' of floating-ip to be mapped
 
 	[root@host~(keystone_admin)]# neutron floatingip-list
 
-3) Get the private IP of VM and its corresponding port-id
+Get the private IP of VM and its corresponding port-id
 	
 	[root@host~(keystone_admin)]# nova show centos-vm
 	[root@host~(keystone_admin)]# neutron port-list
 
-4) Associate the id of floating-ip to port-id of the VM.
+Associate the id of floating-ip to port-id of the VM.
 
         [root@host~(keystone_admin)]# neutron floatingip-associate <floatingip_id> <port-id>
 
-5) Ping and ssh to the VM using floating IP.
+Ping and ssh to the VM using floating IP.
 	
 	[root@host~(keystone_admin)]# ping <floating ip>
 	[root@host~(keystone_admin)]# ssh centos@<floating ip>
 
 ### 4. Configure RHGS 3.1 clusters to use as Manila backend
 
-Manila specific configuration of the OpenStack host node, Manila client (Nova VM) and the storage backend follows now. To back Manila with RHGS storage backend, Manila can use one of the two GlusterFS based drivers, "glusterfs" (NFS) and "glusterfs_native". Of the two drivers only the "glusterfs_native" driver that is showcased in this doc supports multi-tenancy.  
+Manila specific configuration of the OpenStack host node, Manila client (Nova VM) and the storage backend follows now. To back Manila with RHGS storage backend, Manila can use one of the two GlusterFS based drivers, *glusterfs* (NFS) and *glusterfs_native*. Of the two drivers only *glusterfs_native*  driver that is showcased in this doc supports multi-tenancy.  
 
-With "glusterfs_native" as  the share driver, Manila clients access the storage backend, GLusterFS clusters, by mounting shares, GlusterFS volumes, using GlusterFS's native FUSE based protocol. The driver uses GLusterFS's support for TLS based authentication and network encryption to provide secure, encrypted access between the client and the storage backend. Once the Manila client is authenticated using certificates, and authorized by the backend, it can mount a Manila share and have encrypted access to the storage backend. 
+With *glusterfs_native* as the share driver, Manila clients access the storage backend, GlusterFS clusters, by mounting shares, GlusterFS volumes, using GlusterFS's native FUSE based protocol. The driver uses GLusterFS's support for TLS based authentication and network encryption to provide secure, encrypted access between the client and the storage backend. Once the Manila client is authenticated using certificates, and authorized by the backend, it can mount a Manila share and have encrypted access to the storage backend.
 
-The storage backend, GlusterFS clusters, and the Manila clients, Nova VMs, need to have TLS related information as mentioned in [RHGS 3.1 admin guide](http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/chap-Network_Encryption.html) to use gluster_native driver. The necessary steps are summarized below.
-
+To use *gluster_native* driver, the storage backend, GlusterFS clusters, and the Manila clients, Nova VMs, need to have TLS related information and certificates signed by a common certificate authority (CA). The steps are documented here [RHGS 3.1 admin guide](http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/chap-Network_Encryption.html) and are summarized below.
 
 #### 4.1 Setup TLS related files and identities on the Manila backend
 
-Following files need to be created in each of the nodes of the Gluster cluster to be able to enable TLS authentication.
+Following files need to be created in each of the nodes of the Gluster cluster.
 
 Create a private key file /etc/ssl/glusterfs.key,
        
          # openssl genrsa -out /etc/ssl/glusterfs.key 2048
 
-Generate a signed certificate signed by a common CA. Start by creating a glusterfs.csr file with a common name, a TLS identity.
+Generate a signed certificate signed by a CA. Start by creating a glusterfs.csr file with a common name, a TLS identity.
 
          # openssl req -new -sha256 -key /etc/ssl/glusterfs.key -subj '/CN=<COMMONNAME>' -out glusterfs.csr
 
@@ -277,12 +275,11 @@ _Do this for now using the CA setup in in rhs-client20.lab.eng.blr.redhat.com_
 
 #### 4.2 Create GlusterFS Volumes for Manila to use
 
-For the "gluster_native" driver, a GlusterFS volume is a Manila share. GlusterFS volumes are created by the storage admin. And when Manila is asked to create a share, the driver picks a volume from among many in different Gluster clusters and serves it as a share. If Manila runs out of GlusterFS volumes to use as shares, then the storage admin needs to create more GlusterFS volumes in the storage backend.
+For the "gluster_native" driver, a GlusterFS volume is a Manila share. GlusterFS volumes are not created on demand by Manila. A pre-existing set of GlusterFS volumes should be supplied by the GlusterFS cluster(s), conforming to the naming convention dictated by the Manila config option, *glusterfs_volume_pattern*. However, the storage backend is allowed to extend the set of GlusterFS volumes any time (so Manila and GlusterFS endpoints are expected to communicate volume supply/demand out-of-band). *glusterfs_volume_pattern* option can include a size hint (with #{size} syntax), which, if present, requires the GlusterFS end to indicate the size of the shares in GB in the name. On share creation, Manila picks a volume at least as big as the requested one to serve as a share.
 
-In the storage cluster, create snapshottable GlusterFS volumes, i.e., volumes made of thin lv bricks. As mentioned here,
+In the storage cluster, create GlusterFS volumes made of thinly provisioned logival volume (LV) bricks. As mentioned here,
 http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/Formatting_and_Mounting_Bricks.html#idp22913040
 
-There's a Manila configuration option, glusterfs_volume_pattern, a regex pattern. GlusterFS volumes whose names matches this regex pattern are considered usable by Manila to be used as shares. So create GlusterFS volumes with names matching the regex pattern.
 
 Before starting the volume, set the auth.ssl-allow option to be the list of common names of the servers comprising the gluster cluster.
 
