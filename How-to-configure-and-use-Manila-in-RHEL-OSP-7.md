@@ -135,11 +135,11 @@ Follow the steps in sections "Clear Packstack's Default Network configuration", 
 
 Note: The steps in the link were verified on only a physical machine.
 
-### 3. Create Nova VM with floating IP
+### 3. Create a Nova VM with floating IP
 
 Create a Nova VM that would serve as the Manila client, and assign a floating IP to it. Assigning a floating IP to the VM is not a requirement but it makes it simpler for the OpenStack host to access the VM.
 
-#### 3.1 Create Nova VM
+#### 3.1 Create a Nova VM
 
 Login as 'admin' user and tenant. Check the list of images available. Packstack would have installed two images , cirros and manila-service-images. The Operating Systems of the two images are light-weight. It might not be trivial to install additional software in them.
                                  
@@ -246,6 +246,8 @@ Generate a signed certificate signed by a CA. Start by creating a glusterfs.csr 
 
 Give this glusterfs.csr file to the CA that would return a signed certificate, a .pem file. Save this .pem file as /etc/ssl/glusterfs.pem
 
+ And store the CA's certificate as /etc/ssl/glusterfs.ca
+
 _To test this for now, use the common CA setup in rhs-client20.lab.eng.blr.redhat.com with root/redhat as username/passwd to generate the .pem file_
 
 _From the GlusterFS server node, 10.64.15.135, copy the .csr file to the CA._
@@ -266,11 +268,7 @@ _Copy the glusterfs.pem file to the GlusterFS server node as /etc/ssl/glusterfs.
      # scp glusterfs.pem root@10.64.15.135:/etc/ssl/
      # exit
  
-
- And store the CA's certificate as /etc/ssl/glusterfs.ca
-
-
-_Do this for now using the CA setup in in rhs-client20.lab.eng.blr.redhat.com_
+_Copy the CA's certificate file as /etc/ssl/glusterfs.ca _
 
     scp root@rhs-client20.lab.eng.blr.redhat.com:/etc/ssl/mypersonalca/certs/ca.pem /etc/ssl/glusterfs.ca
 
@@ -279,7 +277,7 @@ _Do this for now using the CA setup in in rhs-client20.lab.eng.blr.redhat.com_
 
 For the **gluster_native** driver, a GlusterFS volume is a Manila share. GlusterFS volumes are not created on demand by Manila. A pre-existing set of GlusterFS volumes should be supplied by the GlusterFS cluster(s), conforming to the naming convention dictated by the Manila config option, *glusterfs_volume_pattern*. However, the storage backend is allowed to extend the set of GlusterFS volumes any time (so Manila and GlusterFS endpoints are expected to communicate volume supply/demand out-of-band). *glusterfs_volume_pattern* option can include a size hint (with #{size} syntax), which, if present, requires the GlusterFS end to indicate the size of the shares in GB in the name. On share creation, Manila picks a volume at least as big as the requested one to serve as a share.
 
-In the storage cluster, create GlusterFS volumes made of thinly provisioned logival volume (LV) bricks. As mentioned here,
+In the storage cluster, create GlusterFS volumes made of thinly provisioned logical volume (LV) bricks. As mentioned here,
 http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/Formatting_and_Mounting_Bricks.html#idp22913040
 
 
