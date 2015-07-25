@@ -310,9 +310,9 @@ The above configuration setting sets,
 
   * share protocol to be native GlusterFS protocol. It's the only protocol supported by glusterfs_native driver
   * share driver to be 'manila.share.drivers.glusterfs_native.GlusterfsNativeShareDriver'
-  * glusterfs_targets' to the list of GlusterFS servers, each belonging to a distinct GlusterFS cluster, that provide the GlusterFS volumes.
+  * glusterfs_servers' to the list of GlusterFS servers, each belonging to a distinct GlusterFS cluster that provide the GlusterFS volumes.
   * the 'glusterfs_volume_pattern' to a regex pattern that filters GlusterFS volumes for share creation. The regex template can contain the #{size} parameter which matches a number (sequence of digits) and the value shall be intepreted as size of the volume in GB. Examples: manila-share-volume-\d+$, manila-share-volume-#{size}G-\d+$; with matching volume names, respectively: manila-share-volume-12, manila-share-volume-3G-13”. In latter example, the number that matches #{size}, that is, 3, is an indication that the size of volume is 3G.
-  *  'driver_handles_share_servers' options to false. The glusterfs_native driver does not bother about share servers.
+  * 'driver_handles_share_servers' option to false. The glusterfs_native driver does not bother about share servers.
 
 Install GlusterFS client packages in the Manila host if not already installed.
 
@@ -337,9 +337,10 @@ Check whether the  three manila services are running
 
 ### 6. Configure Nova VM to be Manila client
 
-  Install GlusterFS client packages in the Nova VM
+Install GlusterFS client packages in the Nova VM. 
+**glusterfs_native** driver using Glus
 
-  Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, in Manila host following the steps mentioned in section 4.1. And copy those files into the /etc/ssl folder of the Nova VM.
+Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, in Manila host following the steps mentioned in section 4.1. And copy those files into the /etc/ssl folder of the Nova VM.
  
 
 ### 7. Use Manila with **gluster_native** driver
