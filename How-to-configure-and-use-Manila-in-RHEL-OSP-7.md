@@ -6,7 +6,7 @@ Following are the steps required to install, configure, and use Manila with RHGS
 
    * #### 1.1 Enable OpenStack repositories
 
-   * #### 1.2 Disable NetworkManager
+   * #### 1.2 Stop/Disable NetworkManager; Start/Enable network 
 
    * #### 1.3 Install and Run Packstack to deploy OpenStack
 
@@ -39,30 +39,30 @@ Following are the steps required to install, configure, and use Manila with RHGS
 
 The installation process includes the following steps:
 
- 1. Enable the correct software repositories using Red Hat Subscription Management.
+  * Enable the correct software repositories using Red Hat Subscription Management.
 
- 2. Turn off NetworkManager.
+  * Turn off NetworkManager.
 
- 3. Run PackStack.
+  * Run PackStack.
 
 
 
 #### 1.1 Enable OpenStack repositories
 
-1) If you have not done so already, register for Red Hat Subscription  Management (requires your subscription user name and password):
+If you have not done so already, register for Red Hat Subscription  Management (requires your subscription user name and password):
 
         #  subscription-manager register    
         #  subscription-manager subscribe --auto 
 
-2) Clear all repositories:
+Clear all repositories:
 
         # subscription-manager repos --disable=*  
 
-3) Enable the RHEL repositories:
+Enable the RHEL repositories:
 
         # subscription-manager repos --enable=rhel-7-server-rpms 
 
-4) create a repository for RHELOSP - create a file named RH7-RHOS-7.0.repo under /etc/yum.repos.d/ and add the links to latest repository
+Dreate a repository for RHELOSP - create a file named RH7-RHOS-7.0.repo under /etc/yum.repos.d/ and add the links to latest repository
 
       [RH7-RHOS-7.0]
       name=RH7-RHOS-7.0
@@ -82,24 +82,26 @@ The installation process includes the following steps:
       gpgcheck=0
       enabled=0
 
-5) Install utility packages
+Install utility packages
 
       # yum install -y yum-utils
 
-6) Update everything:
+Update
 
       #  yum update -y  
 
 
-#### 1.2 Disable NetworkManager
+#### 1.2 Stop/Disable NetworkManager; Start/Enable network 
 
-1) OpenStack networking currently does not work on systems that have the Network Manager (NetworkManager) service enabled. To disable Network Manager, run:
+OpenStack networking currently does not work with **NetworkManager** service. So stop and disable it. 
 
     #  systemctl disable NetworkManager 
+    #  systemctl stop NetworkManager
 
-2) Reboot the system:
-
-    #  reboot  
+Start and enable **network** service.
+     
+    # systemctl start network
+    # systemctl enable network
 
 
 #### 1.3 Install and Run Packstack to deploy OpenStack
@@ -123,7 +125,7 @@ The installation process includes the following steps:
 
       # packstack --answer-file=answer.txt
 
-This completes the installation of 'Kilo' version of OpenStack services including Manila.
+The 'Kilo' version of OpenStack services including Manila are installed.
 
 ### 2. Configure Networking
 
@@ -224,11 +226,11 @@ Ping and ssh to the VM using floating IP.
 
 ### 4. Configure RHGS 3.1 clusters to use as Manila backend
 
-Manila specific configuration of the OpenStack host node, Manila client (Nova VM) and the storage backend follows now. To back Manila with RHGS storage backend, Manila can use one of the two GlusterFS based drivers, *glusterfs* (NFS) and *glusterfs_native*. Of the two drivers only *glusterfs_native*  driver that is showcased in this doc supports multi-tenancy.  
+Manila specific configuration of the OpenStack host node, Manila client (Nova VM) and the storage backend follows now. To back Manila with RHGS storage backend, Manila can use one of the two GlusterFS based drivers, **glusterfs (NFS)** and **glusterfs_native**. Of the two drivers only **glusterfs_native**  driver that is showcased in this doc supports multi-tenancy.  
 
-With *glusterfs_native* as the share driver, Manila clients access the storage backend, GlusterFS clusters, by mounting shares, GlusterFS volumes, using GlusterFS's native FUSE based protocol. The driver uses GLusterFS's support for TLS based authentication and network encryption to provide secure, encrypted access between the client and the storage backend. Once the Manila client is authenticated using certificates, and authorized by the backend, it can mount a Manila share and have encrypted access to the storage backend.
+With **glusterfs_native** as the share driver, Manila clients access the storage backend, GlusterFS clusters, by mounting shares, GlusterFS volumes, using GlusterFS's native FUSE based protocol. The driver uses GLusterFS's support for TLS based authentication and network encryption to provide secure, encrypted access between the client and the storage backend. Once the Manila client is authenticated using certificates, and authorized by the backend, it can mount a Manila share and have encrypted access to the storage backend.
 
-To use *gluster_native* driver, the storage backend, GlusterFS clusters, and the Manila clients, Nova VMs, need to have TLS related information and certificates signed by a common certificate authority (CA). The steps are documented here [RHGS 3.1 admin guide](http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/chap-Network_Encryption.html) and are summarized below.
+To use **gluster_native** driver, the storage backend, GlusterFS clusters, and the Manila clients, Nova VMs, need to have TLS related information and certificates signed by a common certificate authority (CA). The steps are documented here [RHGS 3.1 admin guide](http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/chap-Network_Encryption.html) and are summarized below.
 
 #### 4.1 Setup TLS related files and identities on the Manila backend
 
@@ -341,23 +343,22 @@ Check whether the  three manila services are running
   Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, in Manila host following the steps mentioned in section 4.1. And copy those files into the /etc/ssl folder of the Nova VM.
  
 
-### 7. Use Manila with gluster_native driver
+### 7. Use Manila with **gluster_native** driver
 
-Remember to configure gluster volumes made of thin logical volume bricks with names that would match the regex pattern defined in manila.conf
 
-1) Define the type of manila share that will be used.
+Define the type of manila share that will be used.
 
        [root@host~(keystone_admin)]#  manila type-create glusterfs_native false
 
-2) Define the backend name that the above created share type will use.
+Define the backend name that the above created share type will use.
 
       [root@host~(keystone_admin)]#  manila type-key glusterfs_native set share_backend_name='GLUSTERNATIVE'
 
-3) Verify if the manila type is created
+Verify if the manila type is created
 
       [root@host~(keystone_admin)]#  manila type-list
 
-4) Verify if the backend name is defined to the type
+Verify if the backend name is defined to the type
 
       [root@host~(keystone_admin)]#  manila extra-specs-list
 
