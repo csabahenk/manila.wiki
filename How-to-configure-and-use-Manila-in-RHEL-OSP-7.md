@@ -106,22 +106,22 @@ Start and enable **network** service.
 
 #### 1.3 Install and Run Packstack to deploy OpenStack
 
-1) Install the Packstack package:
+Install the Packstack package:
 
     #  yum install -y openstack-packstack
 
-2) Generate answer.txt file.
+Generate answer.txt file.
 
     # packstack --gen-answer-file=answer.txt
 
-3) Modify the 'answer.txt' file to install and partially configure Manila. Look for 'CONFIG_MANILA_INSTALL' configuration option and change it to 'y'. Save and exit.
+Modify the 'answer.txt' file to install and partially configure Manila. Look for 'CONFIG_MANILA_INSTALL' configuration option and change it to 'y'. Save and exit.
 
   >  # Specify 'y' to install OpenStack Shared File System (manila). ['y',
   >  # 'n']
   > CONFIG_MANILA_INSTALL=y
 
 
-4) Run the packstack installation with the modified answer file
+Run the packstack installation with the modified answer file
 
       # packstack --answer-file=answer.txt
 
@@ -275,15 +275,16 @@ _Do this for now using the CA setup in in rhs-client20.lab.eng.blr.redhat.com_
     scp root@rhs-client20.lab.eng.blr.redhat.com:/etc/ssl/mypersonalca/certs/ca.pem /etc/ssl/glusterfs.ca
 
 
-#### 4.2 Create GlusterFS Volumes for Manila to use
+#### 4.2 Create GlusterFS volumes for Manila to use
 
-For the "gluster_native" driver, a GlusterFS volume is a Manila share. GlusterFS volumes are not created on demand by Manila. A pre-existing set of GlusterFS volumes should be supplied by the GlusterFS cluster(s), conforming to the naming convention dictated by the Manila config option, *glusterfs_volume_pattern*. However, the storage backend is allowed to extend the set of GlusterFS volumes any time (so Manila and GlusterFS endpoints are expected to communicate volume supply/demand out-of-band). *glusterfs_volume_pattern* option can include a size hint (with #{size} syntax), which, if present, requires the GlusterFS end to indicate the size of the shares in GB in the name. On share creation, Manila picks a volume at least as big as the requested one to serve as a share.
+For the **gluster_native** driver, a GlusterFS volume is a Manila share. GlusterFS volumes are not created on demand by Manila. A pre-existing set of GlusterFS volumes should be supplied by the GlusterFS cluster(s), conforming to the naming convention dictated by the Manila config option, *glusterfs_volume_pattern*. However, the storage backend is allowed to extend the set of GlusterFS volumes any time (so Manila and GlusterFS endpoints are expected to communicate volume supply/demand out-of-band). *glusterfs_volume_pattern* option can include a size hint (with #{size} syntax), which, if present, requires the GlusterFS end to indicate the size of the shares in GB in the name. On share creation, Manila picks a volume at least as big as the requested one to serve as a share.
 
 In the storage cluster, create GlusterFS volumes made of thinly provisioned logival volume (LV) bricks. As mentioned here,
 http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/Formatting_and_Mounting_Bricks.html#idp22913040
 
 
-Before starting the volume, set the auth.ssl-allow option to be the list of common names of the servers comprising the gluster cluster.
+Before starting the volume, set the auth.ssl-allow option to be the list of common names (see Section 4.1
+) of the servers comprising the gluster cluster.
 
     # gluster vol set <vol name> auth.ssl-allow <comma seperated list of common names of the servers of the cluster>
 
