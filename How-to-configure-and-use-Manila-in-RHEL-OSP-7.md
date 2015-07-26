@@ -288,7 +288,7 @@ Before starting the volume, set the auth.ssl-allow option to be the list of comm
 
 Now start the volumes.
 
-   # gluster vol start <vol name>
+    # gluster vol start <vol name>
 
 
 
@@ -340,17 +340,17 @@ Install GlusterFS client packages in the Manila host if not already installed.
 
          # yum -y install glusterfs glusterfs-fuse
 
-Enable passwordless ssh login from the user **manila** in Manila host to the **root** users of the GlusterFS servers. Also make sure that the private key is stored in the .ssh folder in the home directory of 'manila' user.
+Enable passwordless ssh login from the **manila** service user in Manila host to the **root** users of the GlusterFS servers. Also make sure that the private key is stored in the .ssh folder in the home directory of 'manila' user.
 
 _You can do this by_
 
-        _ # sudo -u manila /bin/bash _
+         # sudo -u manila /bin/bash 
         
-        _ $ ssh-keygen -t rsa _
+         $ ssh-keygen -t rsa 
 
-_ OpenSSH public and private key are created by default in /var/lib/manila/.ssh folder. _  
+_OpenSSH public and private key are created by default in /var/lib/manila/.ssh folder._  
  
-       _ $ cat /var/lib/manila/.ssh/id_rsa.pub | ssh root@<ip of GlusterFS server> 'cat >> .ssh/authorized_keys'_
+       $ cat /var/lib/manila/.ssh/id_rsa.pub | ssh root@<ip of GlusterFS server> 'cat >> .ssh/authorized_keys'
 
 Restart all manila services
 
