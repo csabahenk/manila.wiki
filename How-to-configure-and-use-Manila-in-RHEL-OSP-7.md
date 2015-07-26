@@ -294,7 +294,7 @@ _For testing you can use the following steps to create a GlusterFS volume out of
       # yum -y install xfsprogs
       # mkfs.xfs -i size=512 /dev/vg00/thinlv00
       # mkdir -p /export/brick
-      # cat << EOF >> ram.txt
+      # cat << EOF >> /etc/fstab
       > /dev/vg00/thinlv00 /export/brick xfs inode64,noatime,nodiratime 0 0
       > EOF
       # mount -a
