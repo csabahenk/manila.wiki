@@ -294,6 +294,19 @@ Now start the volumes.
 
 ### 5. Configure Manila to use gluster_native driver
 
+The following are the steps to configure Manila to use **gluster_native** driver in a multi-storage backend setup. Each backend has a name, **share_backend_name**. The **share_backend_name** is declared as an extra-specification of a share type. The scheduler, **filter_scheduler** setup by default, chooses an appropriate backend according to the share type specified by the user.
+ 
+You need administrator privileges to do the following the two operations. So login as a user
+
+Create a manila share type.
+
+       [root@host~(keystone_admin)]#  manila type-create glusterfs_native false
+
+Set the **share_backend_name** for the share type.
+
+      [root@host~(keystone_admin)]#  manila type-key glusterfs_native set share_backend_name='GLUSTERNATIVE'
+
+
 Make these changes to /etc/manila/manila.conf
 
      enabled_share_backends=glusternative1
@@ -306,12 +319,15 @@ Make these changes to /etc/manila/manila.conf
      glusterfs_volume_pattern = manila-share-volume-#{size}G-\d+$
      driver_handles_share_servers=False
 
-The above configuration setting sets,
 
-  * share protocol to be native GlusterFS protocol. It's the only protocol supported by glusterfs_native driver
+
+The above configuration setting sets the
+
+  * share protocol to be native GlusterFS protocol, the only protocol supported by glusterfs_native driver
+  * the configuration group to be **glusternative1**, which is defined later
   * share driver to be 'manila.share.drivers.glusterfs_native.GlusterfsNativeShareDriver'
   * glusterfs_servers' to the list of GlusterFS servers, each belonging to a distinct GlusterFS cluster that provide the GlusterFS volumes.
-  * the 'glusterfs_volume_pattern' to a regex pattern that filters GlusterFS volumes for share creation. The regex template can contain the #{size} parameter which matches a number (sequence of digits) and the value shall be intepreted as size of the volume in GB. Examples: manila-share-volume-\d+$, manila-share-volume-#{size}G-\d+$; with matching volume names, respectively: manila-share-volume-12, manila-share-volume-3G-13”. In latter example, the number that matches #{size}, that is, 3, is an indication that the size of volume is 3G.
+  * the 'glusterfs_volume_pattern' to a regex pattern that filters GlusterFS volumes for share creation. The regex template can contain the #{size} parameter which matches a number (sequence of digits) and the value shall be intepreted as size of the volume in GB. Examples: manila-share-volume-\d+$, manila-share-volume-#{size}G-\d+$; with matching volume names, respectively: manila-share-volume-12, manila-share-volume-3G-13. In latter example, the number that matches #{size}, that is, 3, is an indication that the size of volume is 3G.
   * 'driver_handles_share_servers' option to false. The glusterfs_native driver does not bother about share servers.
 
 Install GlusterFS client packages in the Manila host if not already installed.
@@ -345,22 +361,6 @@ Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, i
 
 ### 7. Use Manila with **gluster_native** driver
 
-
-Define the type of manila share that will be used.
-
-       [root@host~(keystone_admin)]#  manila type-create glusterfs_native false
-
-Define the backend name that the above created share type will use.
-
-      [root@host~(keystone_admin)]#  manila type-key glusterfs_native set share_backend_name='GLUSTERNATIVE'
-
-Verify if the manila type is created
-
-      [root@host~(keystone_admin)]#  manila type-list
-
-Verify if the backend name is defined to the type
-
-      [root@host~(keystone_admin)]#  manila extra-specs-list
 
 5) ##### create a manila share
 
