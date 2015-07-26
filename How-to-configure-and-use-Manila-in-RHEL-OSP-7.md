@@ -296,15 +296,15 @@ Now start the volumes.
 
 The following are the steps to configure Manila to use **gluster_native** driver in a multi-storage backend setup. Each backend has a name, **share_backend_name**. The **share_backend_name** is declared as an extra-specification of a share type. The scheduler, **filter_scheduler** setup by default, chooses an appropriate backend according to the share type specified by the user.
  
-You need administrator privileges to do the following the two operations. So login as a user
+You need OpenStack administrator privileges to do the following the two actions. So login as an admin user
 
 Create a manila share type.
 
-       [root@host~(keystone_admin)]#  manila type-create glusterfs_native false
+       [root@host~(keystone_admin)]# manila type-create glusterfs_native false
 
 Set the **share_backend_name** for the share type.
 
-      [root@host~(keystone_admin)]#  manila type-key glusterfs_native set share_backend_name='GLUSTERNATIVE'
+      [root@host~(keystone_admin)]# manila type-key glusterfs_native set share_backend_name='GLUSTERNATIVE'
 
 
 Make these changes to /etc/manila/manila.conf
@@ -319,25 +319,38 @@ Make these changes to /etc/manila/manila.conf
      glusterfs_volume_pattern = manila-share-volume-#{size}G-\d+$
      driver_handles_share_servers=False
 
+The above configuration setting sets the,
 
+  - share protocol to be native GlusterFS protocol, the only protocol supported by glusterfs_native drive.
 
-The above configuration setting sets the
+  - the configuration group to be **glusternative1**, which is defined later.
 
-  * share protocol to be native GlusterFS protocol, the only protocol supported by glusterfs_native driver
-  * the configuration group to be **glusternative1**, which is defined later
-  * share driver to be 'manila.share.drivers.glusterfs_native.GlusterfsNativeShareDriver'
-  * glusterfs_servers' to the list of GlusterFS servers, each belonging to a distinct GlusterFS cluster that provide the GlusterFS volumes.
-  * the 'glusterfs_volume_pattern' to a regex pattern that filters GlusterFS volumes for share creation. The regex template can contain the #{size} parameter which matches a number (sequence of digits) and the value shall be intepreted as size of the volume in GB. Examples: manila-share-volume-\d+$, manila-share-volume-#{size}G-\d+$; with matching volume names, respectively: manila-share-volume-12, manila-share-volume-3G-13. In latter example, the number that matches #{size}, that is, 3, is an indication that the size of volume is 3G.
-  * 'driver_handles_share_servers' option to false. The glusterfs_native driver does not bother about share servers.
+  - share driver to be 'manila.share.drivers.glusterfs_native.GlusterfsNativeShareDriver'.
+
+And within the configuration group **glusternative1** sets the
+
+  - **glusterfs_servers** to the list of GlusterFS servers, each belonging to a distinct GlusterFS cluster that provide the GlusterFS volumes. A GlusterFS server is specified as root@<ip of GlusterFS server> if the server is remote, and just <ip of GlusterFS server> if the server is local to the host.
+
+  - **share_backend_name** to be GLUSTERNATIVE
+
+  -  **glusterfs_volume_pattern** to a regex pattern that filters GlusterFS volumes for share creation. The regex template can contain the #{size} parameter which matches a number (sequence of digits) and the value shall be intepreted as size of the volume in GB. Examples: manila-share-volume-\d+$, manila-share-volume-#{size}G-\d+$; with matching volume names, respectively: manila-share-volume-12, manila-share-volume-3G-13. In latter example, the number that matches #{size}, that is, 3, is an indication that the size of volume is 3G.
+  *'driver_handles_share_servers' option to false. The glusterfs_native driver does not bother about share servers.
 
 Install GlusterFS client packages in the Manila host if not already installed.
 
-          yum -y install glusterfs glusterfs-fuse
+         # yum -y install glusterfs glusterfs-fuse
 
-Copy the private key of root to /var/lib/manila/.ssh/
+Enable passwordless ssh login from the user **manila** in Manila host to the **root** users of the GlusterFS servers. Also make sure that the private key is stored in the .ssh folder in the home directory of 'manila' user.
 
-           cp /root/.ssh/id_rsa /var/lib/manila/.ssh/id_rsa
+_You can do this by_
 
+        _ # sudo -u manila /bin/bash _
+        
+        _ $ ssh-keygen -t rsa _
+
+_ OpenSSH public and private key are created by default in /var/lib/manila/.ssh folder. _  
+ 
+       _ $ cat /var/lib/manila/.ssh/id_rsa.pub | ssh root@<ip of GlusterFS server> 'cat >> .ssh/authorized_keys'_
 
 Restart all manila services
 
