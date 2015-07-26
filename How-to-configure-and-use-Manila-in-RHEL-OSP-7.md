@@ -268,7 +268,7 @@ _Copy the glusterfs.pem file to the GlusterFS server node as /etc/ssl/glusterfs.
      # scp glusterfs.pem root@10.64.15.135:/etc/ssl/
      # exit
  
-_Copy the CA's certificate file as /etc/ssl/glusterfs.ca _
+_Copy the CA's certificate file as /etc/ssl/glusterfs.ca_
 
     scp root@rhs-client20.lab.eng.blr.redhat.com:/etc/ssl/mypersonalca/certs/ca.pem /etc/ssl/glusterfs.ca
 
@@ -279,12 +279,33 @@ For the **gluster_native** driver, a GlusterFS volume is a Manila share. Gluster
 
 In the storage cluster, create GlusterFS volumes made of thinly provisioned logical volume (LV) bricks. As mentioned here,
 http://documentation-devel.engineering.redhat.com/site/documentation/en-US/Red_Hat_Gluster_Storage/3.1/html/Administration_Guide/Formatting_and_Mounting_Bricks.html#idp22913040
+Only then can the GlusterFS volumes can be snapshotted.
 
+_For testing you can use the following steps to create a GlusterFS volume out of thin LV bricks in the GlusterFS server._
+
+      # systemctl start lvm2-lvmetad.service
+      # systemctl start lvm2-lvmetad.socket
+      # fallocate -l 2G /srv/gluster-disk.img
+      # losetup --find --show /srv/gluster-disk.img
+      # pvcreate <path of loop back device returned by the above command , e.g. /dev/loop0>
+      # vgcreate vg00 <path of loop back device>
+      # lvcreate -l 500 -T vg00/thinpool00
+      # lvcreate -V 1G -T vg00/thinpool00 -n thinlv00
+      # yum -y install xfsprogs
+      # mkfs.xfs -i size=512 /dev/vg00/thinlv00
+      # mkdir -p /export/brick
+      # cat << EOF >> ram.txt
+      > /dev/vg00/thinlv00 /export/brick xfs inode64,noatime,nodiratime 0 0
+      > EOF
+      # mount -a
+      # mkdir /export/brick/bricksrv00
+      # gluster volume create manila-share-volume-1G-01 <ip of GlusterFS server>:/export/brick/bricksrv00
+     
 
 Before starting the volume, set the auth.ssl-allow option to be the list of common names (see Section 4.1
 ) of the servers comprising the gluster cluster.
 
-    # gluster vol set <vol name> auth.ssl-allow <comma seperated list of common names of the servers of the cluster>
+    # gluster vol set <vol name> auth.ssl-allow <comma seperated list of common names of the servers of the cluster created in section 4.1>
 
 Now start the volumes.
 
@@ -349,6 +370,8 @@ _You can do this by_
          $ ssh-keygen -t rsa 
 
 _OpenSSH public and private key are created by default in /var/lib/manila/.ssh folder._  
+    
+       $ ssh root@<ip of GlusterFS server> mkdir .ssh
  
        $ cat /var/lib/manila/.ssh/id_rsa.pub | ssh root@<ip of GlusterFS server> 'cat >> .ssh/authorized_keys'
 
@@ -358,7 +381,7 @@ Restart all manila services
          systemctl restart openstack-manila-share
          systemctl restart openstack-manila-scheduler
 
-Check whether the  three manila services are running
+Check whether the three manila services are running
 
          systemctl status openstack-manila-api
          systemctl status openstack-manila-share
@@ -367,7 +390,7 @@ Check whether the  three manila services are running
 ### 6. Configure Nova VM to be Manila client
 
 Install GlusterFS client packages in the Nova VM. 
-**glusterfs_native** driver using Glus
+
 
 Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, in Manila host following the steps mentioned in section 4.1. And copy those files into the /etc/ssl folder of the Nova VM.
  
