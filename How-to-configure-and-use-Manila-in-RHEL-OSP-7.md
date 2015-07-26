@@ -173,6 +173,7 @@ Check the list of OS flavours available and spawn a VM selecting the appropriate
       [root@host~(keystone_admin)]# nova boot --image centos --key admin_key --flavor m1.small --nic net-id=78eaafe5-9255-4ddc-9ddc-ff02271502a6 --poll centos-vm
 
   Check the status and ip address of the centos-vm by,
+
       [root@host~(keystone_admin)]# nova list
 
 The VMs spawned will not be accessible unless neutron security groups are updated to allow ssh. 
@@ -182,6 +183,7 @@ Figure out the security group belonging to the tenant. To do that begin by findi
 	[root@host~(keystone_admin)]# keystone tenant-list
   
 List the security groups, and see the details of each of the security-groups to figure out the one that belongs to tenant 'admin'.
+
         [root@host~(keystone_admin)]# neutron security-group-list
 	[root@host~(keystone_admin)]# neutron security-group-show <security-group-id>
 	
@@ -189,7 +191,9 @@ Add rules to the security group to allow ssh and ping to the VM.
 
 	[root@host~(keystone_admin)]# neutron security-group-rule-create --protocol tcp --port-range-min 22 --port-range-max 22 --direction ingress b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
 	[root@host~(keystone_admin)]# neutron security-group-rule-create --protocol icmp --direction ingress b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
-   Check whether the above rules have been added.
+
+Check whether the above rules have been added.
+
 	[root@host~(keystone_admin)]# neutron security-group-show b236ea6f-13ee-4ec7-aa80-1dbfb6d75943
 
 
@@ -305,7 +309,7 @@ _For testing you can use the following steps to create a GlusterFS volume out of
 Before starting the volume, set the auth.ssl-allow option to be the list of common names (see Section 4.1
 ) of the servers comprising the gluster cluster.
 
-    # gluster vol set <vol name> auth.ssl-allow <comma seperated list of common names of the servers of the cluster created in section 4.1>
+    # gluster vol set <vol name> auth.ssl-allow <comma seperated list of common names of the servers of the cluster>
 
 Now start the volumes.
 
