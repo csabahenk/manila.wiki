@@ -393,7 +393,9 @@ Check whether the three manila services are running
 Install GlusterFS client packages in the Nova VM. 
 
 
-Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, in Manila host following the steps mentioned in section 4.1. And copy those files into the /etc/ssl folder of the Nova VM.
+Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, in the Nova VM.
+
+_ For now do this by creating the TLS related files in the Manila host following the steps mentioned in [4.1 Setup TLS related files and identities on the Manila backend](#41-setup-tls-related-files-and-identities-on-the-manila-backend). And copy those files into the /etc/ssl folder of the Nova VM._
  
 
 ### 7. Use Manila with **gluster_native** driver
