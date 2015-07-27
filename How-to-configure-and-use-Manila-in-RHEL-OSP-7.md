@@ -21,17 +21,21 @@ Following are the steps required to install, configure, and use Manila with RHGS
 ### 4. Configure RHGS 3.1 clusters to use as Manila backend
 
     
-  * #### 4.1 Setup TLS identities on the Manila backend
+  - #### 4.1 Setup TLS related files and identities on the Manila backend
 
-  * #### 4.2 Create GlusterFS Volumes for Manila to use
+  - #### 4.2 Create GlusterFS Volumes for Manila to use
 
 ### 5. Configure Manila to use gluster_native driver
+
+  - #### 5.1 Setting up **manila.conf** 
+
+  - #### 5.2 Install GlusterFS client packages in Manila host
+
+  - #### 5.3 Set up passwordless ssh login from Manila host to the storage backend
 
 ### 6. Configure Nova VM to be Manila client
 
 ### 7. Use Manila with gluster_native driver
-
-### 8. Known Issues
 
 ----------------------------------------------------------------------------------------------------------------
 
@@ -369,7 +373,7 @@ Install GlusterFS client packages in the Manila host if not already installed.
 
          # yum -y install glusterfs glusterfs-fuse
 
-#### 5.3 Set up passwordless ssh 
+#### 5.3 Set up passwordless ssh login from Manila host to the storage backend
 
 Manila share service executes commands as root user in the storage backend over SSH. To facilitate this enable passwordless ssh login from the **manila** user in Manila host to the **root** users of the GlusterFS servers. Also make sure that the private key is stored in the .ssh folder in the home directory of 'manila' user.
 
@@ -408,65 +412,44 @@ Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, i
 ### 7. Use Manila with **gluster_native** driver
 
 
-5) ##### create a manila share
+Create a manila share.
 
         [root@host~(keystone_admin)]# manila create --share-type glusterfs_native --name native-share-00 glusterfs <size>
 
 
-
-7) Check the available manila share
+Check whether the share is available.
 
        [root@host~(keystone_admin)]# manila list
 
 
-
-8) ##### Provide 'cert' based access of manila shares to nova VM. 
+Provide access of the manila shares to nova VM. 
 
        [root@host~(keystone_admin)]# manila access-allow <manila-share-id> cert <common name of the VM>
 
 Note: The certificate name of the VM would be the common name that was used to generate private keys
 
-9) check if access is provided to the VM 
+Check whether the  access is provided to the VM 
 
        [root@host~(keystone_admin)]# manila access-list <share-id>
 
-10) Now mount the share from Nova VM
+Try mounting the share from Nova VM
 
        [centos@centos7~]$ mount -t glusterfs <gluster-server-ip>:/<gluster-vol> <mntpoint>
 
-Other supported Manila share options:
 
 
- * Delete GlusterFS Share
+
+Delete GlusterFS Share
 
             [root@host~(keystone_admin)]# manila delete <share-id>
 
 
- * Deny GlusterFS Share access
+Deny GlusterFS Share access
             
             [root@host~(keystone_admin)]# manila access-deny 88637175-60c9-4f91-96b8-e7227d41fada os_centos7_02
 
 
- * Delete GlusterFS Snapshot
+Delete GlusterFS Snapshot
             
             [root@host~(keystone_admin)]# manila snapshot-delete manila-share-volume-100G-01-snapshot-01
 
-### 8. Known Issues:
-
-1) <b> Launchpad Bug# 1447692 ** glusterfs_native breaks multibackend </b>
-
-creating a multibackend setup so that one of the backends is glusterfs_native and if there is another backend B, restarting openstack-manila-share service will deterministically crash
-
-Patch for the above bug is available in current stable kilo release.
-
-2) <b>Launchpad Bug#1473044 gluster_native: 'manila snapshot delete' fails with gluster 3.7.x as backend. </b>
-
-With gluster version 3.7.x, The name of snapshot taken on gluster volume has time stamp appended to it. The glusterfs_native driver looks for snapshots with just the name and this mismatch prevents 'manila snapshot delete'.
-
-We are hoping that the patch for this bug will be merged in stable kilo release by end of this week.
-
-3) <b>Launchpad Bug#1473324 gluster_native: 'manila delete <share>' fails with gluster 3.7.x as backend </b>
-
-With gluster native driver, 'Manila delete share' on a gluster volume fails to delete the share and puts the share in 'error_deleting' state. This issue will be seen with gluster 3.7.
-
-We are hoping that the patch for this bug will be merged in stable kilo release by end of this week.
