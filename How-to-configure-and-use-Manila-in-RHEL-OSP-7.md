@@ -129,7 +129,7 @@ The 'Kilo' version of OpenStack services including Manila are installed.
 
 ### 2. Configure Networking
 
-Configure the networking of the OpenStack host to allow the Nova VMs, Manila clients, residing in the it to connect to the storage backends residing in an external network.
+Configure networking of the OpenStack host to allow Nova VMs, Manila clients, residing in it, to connect to the storage backend in the external network.
 
 Follow the steps in sections "Clear Packstack's Default Network configuration", "Map the NIC to the bridge", "Create the New OpenStack Network topology"  in this [link](https://access.redhat.com/articles/1146173) to configure networking. This is a fairly standard procedure to setup networking for an OpenStack deployment.The steps mentioned are for a physical machine, but should apply to a VM too. 
 
