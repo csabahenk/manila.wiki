@@ -398,6 +398,9 @@ Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, i
 
 ### 7. Use Manila with **gluster_native** driver
 
+The **gluster_native** driver supports the following share operations -
+_create share, delete share, allow access to a share, deny access to a share, create snapshot, delete snapshot_
+
 
 Create a manila share.
 
