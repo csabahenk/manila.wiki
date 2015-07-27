@@ -399,10 +399,10 @@ Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, i
 ### 7. Use Manila with **gluster_native** driver
 
 The **gluster_native** driver supports the following share operations -
-_create share, delete share, allow access to a share, deny access to a share, create snapshot, delete snapshot_
+_create a share, delete a share, allow access to a share, deny access to a share, create a snapshot of a share, delete a snapshot of a share_
 
 
-Create a manila share.
+Create a manila share of share-type glusterfs_native
 
         [root@host~(keystone_admin)]# manila create --share-type glusterfs_native --name native-share-00 glusterfs <size>
 
@@ -412,24 +412,24 @@ Check whether the share is available.
        [root@host~(keystone_admin)]# manila list
 
 
-Provide access of the manila shares to nova VM. 
+Provide access of manila shares to nova VM. 
 
        [root@host~(keystone_admin)]# manila access-allow <manila-share-id> cert <common name of the VM>
 
-Note: The certificate name of the VM would be the common name that was used to generate private keys
 
-Check whether the  access is provided to the VM 
+Check whether access is provided to the VM,
 
        [root@host~(keystone_admin)]# manila access-list <share-id>
 
-Try mounting the share from Nova VM
+
+Try mounting the share from Nova VM,
 
        [centos@centos7~]$ mount -t glusterfs <gluster-server-ip>:/<gluster-vol> <mntpoint>
 
 
 
 
-Delete GlusterFS Share
+Delete Share
 
             [root@host~(keystone_admin)]# manila delete <share-id>
 
