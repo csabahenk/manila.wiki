@@ -27,7 +27,7 @@ Following are the steps required to install, configure, and use Manila with RHGS
 
 ### 5. Configure Manila to use gluster_native driver
 
-  - #### 5.1 Setting up **manila.conf** 
+  - #### 5.1 Set up **manila.conf** 
 
   - #### 5.2 Install GlusterFS client packages in Manila host
 
