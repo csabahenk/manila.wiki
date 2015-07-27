@@ -318,11 +318,11 @@ You need OpenStack administrator privileges to do the following the two actions.
 
 Create a manila share type.
 
-       [root@host~(keystone_admin)]# manila type-create glusterfs_native false
+       $ manila type-create glusterfs_native false
 
 Set the **share_backend_name** for the share type.
 
-      [root@host~(keystone_admin)]# manila type-key glusterfs_native set share_backend_name='GLUSTERNATIVE'
+       $ manila type-key glusterfs_native set share_backend_name='GLUSTERNATIVE'
 
 
 Make these changes to /etc/manila/manila.conf
@@ -399,49 +399,57 @@ Create TLS related files, i.e., glusterfs.key, glusterfs.pem and glusterfs.ca, i
 ### 7. Use Manila with **gluster_native** driver
 
 The **gluster_native** driver supports the following share operations -
-_create a share, delete a share, allow access to a share, deny access to a share, create a snapshot of a share, delete a snapshot of a share_
+_create a share, delete a share, allow (only read write) access to a share, deny access to a share, create a snapshot of a share, delete a snapshot of a share_
 
 
 Create a manila share of share-type glusterfs_native
 
-        [root@host~(keystone_admin)]# manila create --share-type glusterfs_native --name native-share-00 glusterfs <size>
+        $ manila create --share-type glusterfs_native --name native-share-00 glusterfs <size>
 
 
-Check whether the share is available.
+Check the share's status and export location. If the share is successfully created, then it's status should be available. The export location of the share is displayed as [user]@<host>:/<GlusterFS vol name>, of which the '[user]@' needs to be ignored when trying to mounting the share. This is a known issue. Please see [8\. Known issues](#8-known-issues)
 
-       [root@host~(keystone_admin)]# manila list
+        $ manila list
 
 
-Provide access of manila shares to nova VM. 
+Provide access of manila shares to nova VM. Currently only read write access can be provided to the share. 
 
-       [root@host~(keystone_admin)]# manila access-allow <manila-share-id> cert <common name of the VM>
+        $ manila access-allow <manila-share-id> cert <common name of the VM>
 
 
 Check whether access is provided to the VM,
 
-       [root@host~(keystone_admin)]# manila access-list <share-id>
+        $ manila access-list <share-id>
 
 
 Try mounting the share from Nova VM,
 
-       [centos@centos7~]$ mount -t glusterfs <gluster-server-ip>:/<gluster-vol> <mntpoint>
+        $ mount -t glusterfs <gluster-server-ip>:/<gluster-vol> <mntpoint>
 
 
+Deny access to the share,
+
+        $ manila access-deny <share-id> <access-id>
+
+Check whether the share mounted in the nova VM is unusable. 
 
 
-Delete Share
+Create a snapshot of the share. The snapshot of the GlusterFS volume is taken.
+   
+        $ manila snapshot-create [--name <name>] <share-id>
 
-            [root@host~(keystone_admin)]# manila delete <share-id>
+Check the details of the snapshot,
+
+        $ manila snapshot-list --share-id <share-id>
+
+Delete the snapshot,
+
+         $ manila snapshot-delete <snapshot-id>
 
 
-Deny GlusterFS Share access
+Delete the share,
             
-            [root@host~(keystone_admin)]# manila access-deny 88637175-60c9-4f91-96b8-e7227d41fada os_centos7_02
-
-
-Delete GlusterFS Snapshot
-            
-            [root@host~(keystone_admin)]# manila snapshot-delete manila-share-volume-100G-01-snapshot-01
+            [root@host~(keystone_admin)]# manila delete <sahre-id>
 
 ### 8. Known issues
 
