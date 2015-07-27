@@ -2,41 +2,6 @@
 
 Following are the steps required to install, configure, and use Manila with RHGS 3.1 as the storage backend for the Manila shares. The OpenStack setup is an all-in-one Packstack deployment.
 
-### 1. Install OpenStack
-
-   * #### 1.1 Enable OpenStack repositories
-
-   * #### 1.2 Stop/Disable NetworkManager; Start/Enable network 
-
-   * #### 1.3 Install and Run Packstack to deploy OpenStack
-
-### 2. Configure OpenStack Networking
-
-### 3. Create Nova VM with floating IP
-
-   * #### 3.1 Create Nova VM
-
-   * #### 3.2 Associate VM with a floating IP
-
-### 4. Configure RHGS 3.1 clusters to use as Manila backend
-
-    
-  - #### 4.1 Setup TLS related files and identities on the Manila backend
-
-  - #### 4.2 Create GlusterFS Volumes for Manila to use
-
-### 5. Configure Manila to use gluster_native driver
-
-  - #### 5.1 Set up **manila.conf** 
-
-  - #### 5.2 Install GlusterFS client packages in Manila host
-
-  - #### 5.3 Set up passwordless ssh login from Manila host to the storage backend
-
-### 6. Configure Nova VM to be Manila client
-
-### 7. Use Manila with gluster_native driver
-
 ----------------------------------------------------------------------------------------------------------------
 
 ### 1. Install OpenStack
