@@ -1,8 +1,30 @@
+-  [Install, Configure, Use Manila with RHGS backend in RHEL OSP 7](#install-configure-use-manila-with-rhgs-backend-in-rhel-osp-7)
+    -  [1\. Install OpenStack](#1-install-openstack)
+        -  [1.1 Enable OpenStack repositories](#11-enable-openstack-repositories)
+        -  [1.2 Stop/Disable NetworkManager; Start/Enable network](#12-stopdisable-networkmanager-startenable-network)
+        -  [1.3 Install and Run Packstack to deploy OpenStack](#13-install-and-run-packstack-to-deploy-openstack)
+    -  [2\. Configure Networking](#2-configure-networking)
+    -  [3\. Create a Nova VM with floating IP](#3-create-a-nova-vm-with-floating-ip)
+        -  [3.1 Create a Nova VM](#31-create-a-nova-vm)
+        -  [3.2 Associate VM with a floating IP](#32-associate-vm-with-a-floating-ip)
+    -  [4\. Configure RHGS 3.1 clusters to use as Manila backend](#4-configure-rhgs-31-clusters-to-use-as-manila-backend)
+        -  [4.1 Setup TLS related files and identities on the Manila backend](#41-setup-tls-related-files-and-identities-on-the-manila-backend)
+        -  [4.2 Create GlusterFS volumes for Manila to use](#42-create-glusterfs-volumes-for-manila-to-use)
+    -  [5\. Configure Manila to use gluster\_native driver](#5-configure-manila-to-use-gluster_native-driver)
+        -  [5.1 Setting up **manila.conf**](#51-setting-up-manilaconf)
+        -  [5.2 Install GlusterFS client packages in Manila host](#52-install-glusterfs-client-packages-in-manila-host)
+        -  [5.3 Set up passwordless ssh login from Manila host to the storage
+backend](#53-set-up-passwordless-ssh-login-from-manila-host-to-the-storage-backend)
+    -  [6\. Configure Nova VM to be Manila client](#6-configure-nova-vm-to-be-manila-client)
+    -  [7\. Use Manila with **gluster\_native** driver](#7-use-manila-with-gluster_native-driver)
+    -  [8\. Known issues](#8-known-issues)
+
+----------------------------------------------------------------------------------------------------------------
+
 # Install, Configure, Use Manila with RHGS backend in RHEL OSP 7
 
 Following are the steps required to install, configure, and use Manila with RHGS 3.1 as the storage backend for the Manila shares. The OpenStack setup is an all-in-one Packstack deployment.
 
-----------------------------------------------------------------------------------------------------------------
 
 ### 1. Install OpenStack
 
