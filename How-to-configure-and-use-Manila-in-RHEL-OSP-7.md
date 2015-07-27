@@ -451,7 +451,7 @@ Delete the snapshot,
 
 Delete the share,
             
-            [root@host~(keystone_admin)]# manila delete <sahre-id>
+          $ manila delete <sahre-id>
 
 ### 8. Known issues
 
