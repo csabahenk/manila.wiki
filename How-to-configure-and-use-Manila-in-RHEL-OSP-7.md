@@ -319,6 +319,8 @@ Now start the volumes.
 
 ### 5. Configure Manila to use gluster_native driver
 
+#### 5.1 Setting up **manila.conf** 
+
 The following are the steps to configure Manila to use **gluster_native** driver in a multi-storage backend setup. Each backend has a name, **share_backend_name**. The **share_backend_name** is declared as an extra-specification of a share type. The scheduler, **filter_scheduler** setup by default, chooses an appropriate backend according to the share type specified by the user.
  
 You need OpenStack administrator privileges to do the following the two actions. So login as an admin user
@@ -361,11 +363,15 @@ And within the configuration group **glusternative1** sets the
   -  **glusterfs_volume_pattern** to a regex pattern that filters GlusterFS volumes for share creation. The regex template can contain the #{size} parameter which matches a number (sequence of digits) and the value shall be intepreted as size of the volume in GB. Examples: manila-share-volume-\d+$, manila-share-volume-#{size}G-\d+$; with matching volume names, respectively: manila-share-volume-12, manila-share-volume-3G-13. In latter example, the number that matches #{size}, that is, 3, is an indication that the size of volume is 3G.
   *'driver_handles_share_servers' option to false. The glusterfs_native driver does not bother about share servers.
 
+#### 5.2 Install GlusterFS client packages in Manila host
+
 Install GlusterFS client packages in the Manila host if not already installed.
 
          # yum -y install glusterfs glusterfs-fuse
 
-Enable passwordless ssh login from the **manila** service user in Manila host to the **root** users of the GlusterFS servers. Also make sure that the private key is stored in the .ssh folder in the home directory of 'manila' user.
+#### 5.3 Set up passwordless ssh 
+
+Manila share service executes commands as root user in the storage backend over SSH. To facilitate this enable passwordless ssh login from the **manila** user in Manila host to the **root** users of the GlusterFS servers. Also make sure that the private key is stored in the .ssh folder in the home directory of 'manila' user.
 
 _You can do this by_
 
