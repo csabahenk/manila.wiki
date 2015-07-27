@@ -420,17 +420,17 @@ Delete GlusterFS Snapshot
 
 ### 8. Known issues
 
--   `manila list` will show _export_location_ fields of the format _user@host:/vol_. The _user@_ part
+-   `manila list` will show values of the _Export Location_ field of the format _user@host:/vol_. The _user@_ part
     is junk, it should not be there. Cf.
     [LP Bug 1476774: glusterfs_native pollutes user view with internal data](https://bugs.launchpad.net/manila/+bug/1476774).
 
-    -    Workaround: users should ignore the _user@_ prefix of _export_location_ fields of `manila list` output.
+    -    *Workaround*: users should ignore the _user@_ prefix of the values of the _Export Location_ field of `manila list` output.
 
 -  `manila create-snaphot <share>` will cause service breakage if the GlusterFS volume backing *<share>* does
    not support snapshots. Cf.
    [LP Bug 1476710: gluster_native create_snapshot breaks on error](https://bugs.launchpad.net/manila/+bug/1476710).
 
-   -     Workaround:
+   -     *Workaround*:
          -  first of all, users are strongly advised to configure the GlusterFS backend in a way so
             that it will support snapshots (use thin provisioned lv volumes);
          -  however, if the GlusterFS backend is configured in such a way that its volumes do not
