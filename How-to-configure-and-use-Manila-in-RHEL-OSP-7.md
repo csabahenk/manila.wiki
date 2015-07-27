@@ -418,7 +418,7 @@ Delete GlusterFS Snapshot
             
             [root@host~(keystone_admin)]# manila snapshot-delete manila-share-volume-100G-01-snapshot-01
 
-### Known issues
+### 8. Known issues
 
 -   `manila list` will show _export_location_ fields of the format _user@host:/vol_. The _user@_ part
     is junk, it should not be there. Cf.
